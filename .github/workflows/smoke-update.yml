@@ -45,3 +45,23 @@ jobs:
         with:
           name: update-report
           path: out
+      # The artifact itself cannot be fetched from outside a logged-in API call, so the screenshots
+      # are also printed here, one base64 line per file, with their size and sha256. That way the
+      # images can be read straight out of the job log.
+      - name: Print the screenshots as base64
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(out/*.png)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "no screenshots in out/"
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            echo "=== BEGIN BASE64 $f bytes=$(stat -c%s "$f") sha256=$(sha256sum "$f" | cut -d' ' -f1) ==="
+            base64 -w 0 "$f"
+            echo
+            echo "=== END BASE64 $f ==="
+          done
