@@ -381,6 +381,14 @@ function aBrowserPillColor(el, iconUrlOrImg) {
       window.ABrowserUpdates.maybeCheck();
     }
   } catch (e) {
-    // never let the updater break a window
+    // Never let the updater break a window, but never let a failed load look like "nothing happened"
+    // either: the same pref the module writes records why it is not there.
+    try {
+      Services.prefs.setStringPref(
+        "abrowser.updates.lastResult",
+        ("load-error:" + ((e && (e.name || e)) + ":" + String((e && e.message) || ""))).slice(0, 100)
+      );
+      Services.prefs.savePrefFile(null);
+    } catch (e2) {}
   }
 })();

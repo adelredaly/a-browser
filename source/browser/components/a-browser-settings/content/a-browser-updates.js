@@ -32,6 +32,7 @@ var ABrowserUpdates = (function () {
   const PREF_LAST = "abrowser.updates.lastCheckS";
   const PREF_RESULT = "abrowser.updates.lastResult";
   const PREF_ENABLED = "abrowser.updates.enabled";
+  let lastDownloadError = "";
 
   const { IOUtils } = ChromeUtils.importESModule("resource://gre/modules/IOUtils.sys.mjs");
   const { PathUtils } = ChromeUtils.importESModule("resource://gre/modules/PathUtils.sys.mjs");
@@ -96,20 +97,52 @@ var ABrowserUpdates = (function () {
     return compareVersions(v, running) > 0;
   }
 
-  async function fetchJson(url) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
-    try {
-      const r = await fetch(url, { signal: ctrl.signal, cache: "no-store", redirect: "follow" });
-      if (!r.ok) {
-        return null;
+  // HTTP through XMLHttpRequest, not fetch. This runs in a chrome window: a system-principal XHR needs
+  // no CORS and no AbortController, and those are exactly the pieces that can be missing in a privileged
+  // scope. A throw in the old fetch path rejected the whole check before it recorded anything, which is
+  // why a real failure looked identical to "no update". Every path here returns a reason.
+  function httpGet(url, opts) {
+    const asJson = !!(opts && opts.json);
+    const timeoutMs = (opts && opts.timeoutMs) || FETCH_TIMEOUT_MS;
+    return new Promise(resolve => {
+      let xhr;
+      try {
+        xhr = Cc["@mozilla.org/xmlextras/xmlhttprequest;1"].createInstance(Ci.nsIXMLHttpRequest);
+        xhr.open("GET", url, true);
+        xhr.timeout = timeoutMs;
+        try {
+          // Pages serves latest.json with a ~10 minute max-age. Without this a release published two
+          // minutes ago is invisible, and then the 30 minute stamp hides it again.
+          xhr.channel.loadFlags |= Ci.nsIRequest.LOAD_BYPASS_CACHE;
+        } catch (e) {}
+        xhr.responseType = asJson ? "text" : "arraybuffer";
+      } catch (e) {
+        resolve({ ok: false, reason: "setup " + (e && (e.name || e)) });
+        return;
       }
-      return await r.json();
-    } catch (e) {
-      return null;
-    } finally {
-      clearTimeout(timer);
-    }
+      xhr.onload = () => {
+        if (xhr.status < 200 || xhr.status >= 300) {
+          resolve({ ok: false, reason: "status " + xhr.status });
+          return;
+        }
+        try {
+          resolve({
+            ok: true,
+            value: asJson ? JSON.parse(xhr.responseText) : new Uint8Array(xhr.response),
+          });
+        } catch (e) {
+          resolve({ ok: false, reason: "parse " + (e && (e.name || e)) });
+        }
+      };
+      xhr.onerror = () => resolve({ ok: false, reason: "network" });
+      xhr.ontimeout = () => resolve({ ok: false, reason: "timeout" });
+      xhr.onabort = () => resolve({ ok: false, reason: "abort" });
+      try {
+        xhr.send();
+      } catch (e) {
+        resolve({ ok: false, reason: "send " + (e && (e.name || e)) });
+      }
+    });
   }
 
   function sha256Hex(bytes) {
@@ -127,19 +160,12 @@ var ABrowserUpdates = (function () {
   }
 
   async function download(url) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 15 * 60 * 1000);
-    try {
-      const r = await fetch(url, { signal: ctrl.signal, cache: "no-store", redirect: "follow" });
-      if (!r.ok) {
-        return null;
-      }
-      return new Uint8Array(await r.arrayBuffer());
-    } catch (e) {
+    const res = await httpGet(url, { json: false, timeoutMs: 15 * 60 * 1000 });
+    if (!res.ok) {
+      lastDownloadError = res.reason;
       return null;
-    } finally {
-      clearTimeout(timer);
     }
+    return res.value;
   }
 
   function tempFile(name) {
@@ -149,13 +175,16 @@ var ABrowserUpdates = (function () {
   async function install(entry) {
     const bytes = await download(entry.url);
     if (!bytes || !bytes.length) {
+      setResult("download-failed:" + (lastDownloadError || "empty"));
       return false; // silent: keep the old version, and retry on the next window
     }
     const hash = sha256Hex(bytes);
     if (String(entry.sha256 || "").toLowerCase() !== hash) {
+      setResult("hash-mismatch");
       return false; // never install an unverified file
     }
     if (entry.size && Number(entry.size) !== bytes.length) {
+      setResult("size-mismatch");
       return false;
     }
 
@@ -163,88 +192,120 @@ var ABrowserUpdates = (function () {
     await IOUtils.write(installer, bytes);
 
     const exe = Services.dirsvc.get("XREExeF", Ci.nsIFile).path;
+    // Derive the names, never hardcode them: the install folder is the one this build runs from and the
+    // exe name is this build's own file name. Whether to relaunch the new location or the old one is
+    // decided inside the cmd, AFTER the install, because before it the new path does not exist yet.
+    const exeName = PathUtils.filename(exe);
+    const folderName = PathUtils.filename(PathUtils.parent(exe));
+    const localAppData = Services.dirsvc.get("LocalAppData", Ci.nsIFile).path;
+    const newExe = PathUtils.join(localAppData, folderName, exeName);
+
     const bat = tempFile("abrowser-update.cmd");
     const script = [
       "@echo off",
-      "timeout /t 4 /nobreak >nul",
-      '"' + installer + '" /S',
-      "timeout /t 3 /nobreak >nul",
+      "setlocal",
+      // Wait for this browser to be gone: a silent install over a running exe fails, and the old 4 s
+      // guess was shorter than the time the browser needs to shut down.
+      "set n=0",
+      ":wait",
+      "set /a n+=1",
+      "if %n% gtr 240 goto go",
+      'tasklist /fi "imagename eq ' + exeName + '" /fo csv /nh > "%TEMP%\\abrowser-tl.txt" 2>&1',
+      // 2 or higher means tasklist itself failed, not that the browser is gone: keep waiting.
+      "if errorlevel 2 goto wait",
+      'find /i "' + exeName + '" "%TEMP%\\abrowser-tl.txt" >nul',
+      "if not errorlevel 1 goto wait",
+      ":go",
+      // /wait: a 112 MB silent NSIS install takes far longer than the old fixed 3 s wait.
+      'start /wait "" "' + installer + '" /S',
       'del /f /q "' + installer + '" >nul 2>&1',
-      'start "" "' + exe + '"',
-      'del "%~f0"',
+      'if exist "' + newExe + '" (start "" "' + newExe + '") else (start "" "' + exe + '")',
+      'del "%~f0" >nul 2>&1',
       "",
     ].join("\r\n");
     await IOUtils.writeUTF8(bat, script);
 
     const cmd = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
-    cmd.initWithPath("C:\\Windows\\System32\\cmd.exe");
+    const sysRoot = Services.dirsvc.get("WinD", Ci.nsIFile).path;
+    cmd.initWithPath(PathUtils.join(sysRoot, "System32", "cmd.exe"));
     const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
     proc.init(cmd);
     proc.run(false, ["/c", bat], 2);
 
-    Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
+    // eForceQuit: the user already chose "Install and restart", so there is nothing left to ask about.
+    // Turning their warn-on-close prefs off instead would have taken those warnings away for good.
+    Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit | Ci.nsIAppStartup.eForceQuit);
     return true;
   }
 
   async function check(win, force) {
-    if (!enabled()) {
-      return;
-    }
-    const now = Math.floor(Date.now() / 1000);
-    if (!force && now - lastCheckS() < STARTUP_GRACE_S) {
-      return;
-    }
-    const feed = await fetchJson(feedUrl());
-    if (!feed) {
-      setResult("fetch-failed");
-      // offline or the feed did not answer: leave the stamp alone so the next window tries again
-      return;
-    }
-    markChecked();
-    if (!feed.platforms || !feed.platforms[PLATFORM]) {
-      setResult("no-platform");
-      return;
-    }
-    const entry = feed.platforms[PLATFORM];
-    if (!entry.url || !entry.sha256) {
-      setResult("feed-incomplete");
-      return;
-    }
-    if (!isNewer(feed.version, entry.build_id)) {
-      setResult("not-newer");
-      return;
-    }
-    setResult("update-available");
+    try {
+      if (!enabled()) {
+        setResult("disabled");
+        return;
+      }
+      const now = Math.floor(Date.now() / 1000);
+      if (!force && now - lastCheckS() < STARTUP_GRACE_S) {
+        setResult("throttled");
+        return;
+      }
+      setResult("checking");
 
-    const version = feed.version || entry.build_id;
-    const notes = feed.notes ? "\n\n" + feed.notes : "";
-    const text =
-      "A Browser " + version + " is available. It will close now, install, and open again." + notes;
-    const flags =
-      Services.prompt.BUTTON_POS_0 * Services.prompt.BUTTON_TITLE_IS_STRING +
-      Services.prompt.BUTTON_POS_1 * Services.prompt.BUTTON_TITLE_IS_STRING +
-      Services.prompt.BUTTON_POS_0_DEFAULT;
-    const choice = Services.prompt.confirmEx(
-      win,
-      "A Browser update",
-      text,
-      flags,
-      "Install and restart",
-      "Later",
-      null,
-      null,
-      { value: false }
-    );
-    if (choice === 0) {
+      const res = await httpGet(feedUrl(), { json: true, timeoutMs: FETCH_TIMEOUT_MS });
+      if (!res.ok) {
+        // offline or the feed did not answer: leave the stamp alone so the next window tries again
+        setResult("fetch-failed:" + res.reason);
+        return;
+      }
+      const feed = res.value;
+      markChecked();
+
+      if (!feed || !feed.platforms || !feed.platforms[PLATFORM]) {
+        setResult("no-platform");
+        return;
+      }
+      const entry = feed.platforms[PLATFORM];
+      if (!entry.url || !entry.sha256) {
+        setResult("feed-incomplete");
+        return;
+      }
+      if (!isNewer(feed.version, entry.build_id)) {
+        setResult("not-newer");
+        return;
+      }
+      setResult("update-available");
+
+      const version = feed.version || entry.build_id;
+      const notes = feed.notes ? "\n\n" + feed.notes : "";
+      const text =
+        "A Browser " + version + " is available. It will close now, install, and open again." + notes;
+      const flags =
+        Services.prompt.BUTTON_POS_0 * Services.prompt.BUTTON_TITLE_IS_STRING +
+        Services.prompt.BUTTON_POS_1 * Services.prompt.BUTTON_TITLE_IS_STRING +
+        Services.prompt.BUTTON_POS_0_DEFAULT;
+      const choice = Services.prompt.confirmEx(
+        win,
+        "A Browser update",
+        text,
+        flags,
+        "Install and restart",
+        "Later",
+        null,
+        null,
+        { value: false }
+      );
+      if (choice !== 0) {
+        setResult("declined");
+        return;
+      }
       setResult("installing");
       const installed = await install(entry);
       if (!installed) {
-        setResult("install-failed");
         // download or hash failed: do not leave the check stamped, retry on the next window
         Services.prefs.setIntPref(PREF_LAST, 0);
       }
-    } else {
-      setResult("declined");
+    } catch (e) {
+      setResult("error:" + ((e && (e.name || e)) + ":" + String((e && e.message) || "")).slice(0, 100));
     }
   }
 
@@ -253,8 +314,12 @@ var ABrowserUpdates = (function () {
     setTimeout(() => {
       try {
         const win = Services.wm.getMostRecentWindow("navigator:browser");
-        check(win, false).catch(() => {});
-      } catch (e) {}
+        check(win, false).catch(e => {
+          setResult("rejected:" + String((e && (e.name || e)) || ""));
+        });
+      } catch (e) {
+        setResult("timer-error:" + String((e && (e.name || e)) || ""));
+      }
     }, 20000);
   }
 

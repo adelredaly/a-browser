@@ -1517,7 +1517,26 @@
 +!define URLWinPre10NeedsEsr115 https://github.com/adelredaly/a-browser#requirements
 --- a/browser/installer/windows/nsis/installer.nsi
 +++ b/browser/installer/windows/nsis/installer.nsi
-@@ -1032,6 +1032,9 @@
+@@ -159,10 +159,16 @@
+ 
+ Name "${BrandFullName}"
+ OutFile "setup.exe"
++; A Browser: per-user install. This installer runs with RequestExecutionLevel user, so a silent
++; install started by the in-app updater from a normal account cannot write to Program Files: it would
++; raise a UAC prompt nobody asked for, or fail silently and leave the old build in place.
++; %LOCALAPPDATA% needs no elevation, so an in-app update installs and relaunches with no prompt.
++; A machine that already has A Browser installed keeps its old path (GetExistingInstallPath below);
++; moving it from per-machine to per-user is a one-time manual uninstall and reinstall, on purpose.
+ !ifdef HAVE_64BIT_BUILD
+-  InstallDir "$PROGRAMFILES64\${BrandFullName}\"
++  InstallDir "$LOCALAPPDATA\${BrandFullName}\"
+ !else
+-  InstallDir "$PROGRAMFILES32\${BrandFullName}\"
++  InstallDir "$LOCALAPPDATA\${BrandFullName}\"
+ !endif
+ ShowInstDetails nevershow
+ 
+@@ -1032,6 +1038,9 @@
  ; since we'd be double-counting the number of installations. The stub installer
  ; is repsonsible for sending the ping in that case.
  Function SendPingIfApplicable
