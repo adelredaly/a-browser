@@ -1,6 +1,7 @@
 /* A Browser settings. Black like the rest of the browser: every surface is a token from a-browser-tokens.css.
    --accent still follows the current space (about-a-browser.js applyPalette), so the page keeps the one accent the
    window has; it is only ever used for the thing that is chosen, focused or active. */
+@import url("chrome://browser/content/a-browser-settings/a-browser-tokens.css");
 :root {
   --accent: var(--ab-accent);
   --base: var(--ab-surface);
@@ -69,8 +70,8 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .row-label { flex: 1; min-width: 0; }
 /* Checkbox, like Zen's settings: a square that fills with the accent when on */
-.check { position: relative; flex: 0 0 18px; width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--text-3); transition: background-color 0.15s ease, border-color 0.15s ease; }
-.check::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--ab-accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform 0.2s var(--spring); }
+.check { position: relative; flex: 0 0 16px; border-radius: 4px; border: 1.5px solid var(--text-3); transition: background-color 0.15s ease, border-color 0.15s ease; }
+.check::after { content: ""; position: absolute; border: solid var(--ab-accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform 0.2s var(--spring); }
 .row[aria-checked="true"] .check { background: var(--accent); border-color: var(--accent); }
 .row[aria-checked="true"] .check::after { transform: rotate(45deg) scale(1); }
 .range-row { display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 0 18px 0 16px; }
@@ -172,7 +173,6 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .check.radio { border-radius: 50%; }
 .check.radio::after { left: 4px; top: 4px; width: 6px; height: 6px; border: none; border-radius: 50%; background: var(--ab-accent-ink); transform: scale(0); }
 .row[aria-checked="true"] .check.radio::after { transform: scale(1); }
-.row-label { display: flex; flex-direction: column; }
 
 /* Zen-style sections: the heading and description live inside the card; checkboxes on the left;
    bold sub-headings inside the card ("Opening", "Interaction") */

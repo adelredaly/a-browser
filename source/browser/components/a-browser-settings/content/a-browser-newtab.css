@@ -1,5 +1,6 @@
 /* A Browser's new tab page. Black like the rest of A Browser: every color below is a token from
    a-browser-tokens.css, so this page and the chrome are the same palette. The wallpaper, if set, is its background. */
+@import url("chrome://browser/content/a-browser-settings/a-browser-tokens.css");
 :root { --bg: var(--ab-void); --text: var(--ab-text); --muted: var(--ab-text-2); --field: var(--ab-surface-2); --border: var(--ab-line); --accent: var(--ab-accent); color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -134,7 +135,6 @@ body.has-wallpaper .clock { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 24
 .nt-close { border: 0; background: none; color: var(--muted); font-size: 22px; cursor: default; }
 .nt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .nt-col { flex-direction: column; align-items: stretch; }
-.nt-label { font-size: 13.5px; font-weight: 600; color: var(--muted); }
 .nt-input { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--ab-fill); color: var(--text); font: inherit; font-size: 13.5px; outline: 0; }
 .nt-input:focus { border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .nt-panel { animation: none !important; } }
