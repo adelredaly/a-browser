@@ -10,6 +10,16 @@ lines = []
 def rec(k, v):
     lines.append(f"{k}: {v}"); print(f"{k}: {v}", flush=True)
 
+import atexit
+def _flush_report():
+    """Always leave a report behind, even if something above raised."""
+    try:
+        if not OUT.joinpath("report.txt").exists():
+            OUT.joinpath("report.txt").write_text("\n".join(lines) + "\n")
+    except OSError:
+        pass
+atexit.register(_flush_report)
+
 def brand():
     env = {}
     p = pathlib.Path("brand.env")
@@ -24,31 +34,55 @@ B = brand()
 BASE = B.get("APP_BASENAME", "ABrowser")
 DISP = B.get("APP_DISPLAYNAME", "A Browser")
 
-def find_exe():
-    """Install folder comes from branding.nsi BrandFullName, exe name from the app name, so they need
-    not match. Look only at top-level folders named like the product (a deep walk of Program Files
-    takes minutes), and report what is actually there."""
-    roots = [pathlib.Path(r"C:\Program Files"), pathlib.Path(r"C:\Program Files (x86)")]
-    found_dirs, cands = [], []
-    for root in roots:
-        if not root.exists():
-            continue
-        for d in root.iterdir():
-            if not d.is_dir() or "browser" not in d.name.lower():
+ROOTS = [pathlib.Path(r"C:\Program Files"), pathlib.Path(r"C:\Program Files (x86)")]
+
+def top_dirs():
+    """Top-level folders under both Program Files roots. A deep walk takes minutes, so we only ever
+    look one level down and only inside folders that are new or product-looking."""
+    out = {}
+    for root in ROOTS:
+        try:
+            if not root.exists():
                 continue
-            found_dirs.append(str(d))
+            for d in root.iterdir():
+                try:
+                    if d.is_dir():
+                        out[str(d)] = d
+                except OSError:
+                    pass
+        except OSError:
+            pass
+    return out
+
+def exes_in(dirs):
+    cands = []
+    for d in dirs:
+        try:
             for e in d.glob("*.exe"):
                 cands.append(str(e))
-    rec("product_dirs", found_dirs[:10])
-    rec("exe_candidates", cands[:10])
-    if cands:
-        return cands[0]
-    for root in roots:
-        if root.exists():
-            rec("program_files_top", [d.name for d in root.iterdir()][:40])
-    return None
+        except OSError:
+            pass
+    return cands
 
-EXE = find_exe()
+def find_exe(before):
+    """Called AFTER the installer runs. The install folder comes from branding.nsi BrandFullName and
+    the exe name from the app name, so they need not match: prefer a folder that did not exist before
+    the install, then any folder with 'browser' in the name, and prefer an exe named like the app."""
+    after = top_dirs()
+    new = [v for k, v in after.items() if k not in before]
+    rec("new_dirs", [str(d) for d in new][:10])
+    groups = (new, [v for k, v in after.items() if "browser" in v.name.lower()])
+    for group in groups:
+        cands = exes_in(group)
+        if cands:
+            rec("exe_candidates", cands[:10])
+            want = (BASE + ".exe").lower()
+            for c in cands:
+                if os.path.basename(c).lower() == want:
+                    return c
+            return cands[0]
+    rec("program_files_top", [v.name for v in after.values()][:40])
+    return None
 
 # 1) installer
 cands = [f for f in glob.glob("built/**/*", recursive=True) if f.lower().endswith(".exe") and "install" in f.lower()]
@@ -59,8 +93,12 @@ if not cands:
     rec("FATAL", "no installer exe in the artifact"); OUT.joinpath("report.txt").write_text("\n".join(lines)); sys.exit(1)
 inst = os.path.abspath(cands[0])
 
+before = top_dirs()
 t = time.time(); r = subprocess.run([inst, "/S"]); time.sleep(6)
 rec("installer", f"exit {r.returncode}, {time.time()-t:.0f}s")
+
+# The install has happened, so now look for what it put on disk.
+EXE = find_exe(before)
 rec("installed", bool(EXE))
 if not EXE:
     OUT.joinpath("report.txt").write_text("\n".join(lines)); sys.exit(2)
