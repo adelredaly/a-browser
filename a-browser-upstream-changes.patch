@@ -1053,15 +1053,31 @@
        "moz-src:///browser/components/migration/ChromeProfileMigrator.sys.mjs",
 --- a/browser/components/moz.build
 +++ b/browser/components/moz.build
-@@ -25,6 +25,8 @@
+@@ -22,6 +22,8 @@
+ 
+ 
+ DIRS += [
++    "a-browser-settings",
++    "a-browser-welcome",
      "about",
      "aboutlogins",
      "aboutwelcome",
-+    "a-browser-settings",
-+    "a-browser-welcome",
-     "aiwindow",
-     "asrouter",
-     "attribution",
+@@ -32,7 +34,6 @@
+     "contentanalysis",
+     "contextualidentity",
+     "controlcenter",
+-    "miniwindow",
+     "customizableui",
+     "customkeys",
+     "downloads",
+@@ -43,6 +44,7 @@
+     "ipprotection",
+     "messagepreview",
+     "migration",
++    "miniwindow",
+     "mozcachedohttp",
+     "multilineeditor",
+     "newtab",
 --- a/browser/components/preferences/config/account-sync.mjs
 +++ b/browser/components/preferences/config/account-sync.mjs
 @@ -886,7 +886,7 @@
@@ -1337,7 +1353,7 @@
        return;
 --- a/browser/extensions/moz.build
 +++ b/browser/extensions/moz.build
-@@ -2,12 +2,14 @@
+@@ -2,13 +2,15 @@
  # License, v. 2.0. If a copy of the MPL was not distributed with this
  # file, You can obtain one at http://mozilla.org/MPL/2.0/.
  
@@ -1348,12 +1364,15 @@
  DIRS += [
      "formautofill",
 -    "ipp-activator",
-     "webcompat",
-     "pictureinpicture",
+-    "webcompat",
+-    "pictureinpicture",
 -    "search-detection",
      "newtab",
++    "pictureinpicture",
++    "webcompat",
  ]
  
+ JAR_MANIFESTS += ["jar.mn"]
 --- a/browser/extensions/newtab/content-src/components/Logo/_Logo.scss
 +++ b/browser/extensions/newtab/content-src/components/Logo/_Logo.scss
 @@ -11,7 +11,8 @@
@@ -1603,10 +1622,10 @@
  const kHomePageIgnoreListId = "homepage-urls";
 --- a/browser/modules/moz.build
 +++ b/browser/modules/moz.build
-@@ -129,6 +129,27 @@
-     "FaviconLoader.sys.mjs",
-     "FilterAdult.sys.mjs",
-     "FirefoxBridgeExtensionUtils.sys.mjs",
+@@ -118,6 +118,27 @@
+ 
+ EXTRA_JS_MODULES += [
+     "AboutNewTab.sys.mjs",
 +    "ABrowserAgents.sys.mjs",
 +    "ABrowserBangs.sys.mjs",
 +    "ABrowserBangsData.sys.mjs",
@@ -1628,9 +1647,9 @@
 +    "ABrowserTypingParent.sys.mjs",
 +    "ABrowserZenChild.sys.mjs",
 +    "ABrowserZenParent.sys.mjs",
-     "HomePage.sys.mjs",
-     "LaterRun.sys.mjs",
-     "LinksCache.sys.mjs",
+     "BrowserDOMWindow.sys.mjs",
+     "BrowserUIUtils.sys.mjs",
+     "BrowserUsageTelemetry.sys.mjs",
 --- a/browser/moz.configure
 +++ b/browser/moz.configure
 @@ -268,3 +268,7 @@

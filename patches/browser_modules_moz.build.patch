@@ -1,9 +1,8 @@
 --- a/browser/modules/moz.build
 +++ b/browser/modules/moz.build
-@@ -129,6 +129,27 @@
-     "FaviconLoader.sys.mjs",
-     "FilterAdult.sys.mjs",
-     "FirefoxBridgeExtensionUtils.sys.mjs",
+@@ -119,4 +119,25 @@
+ EXTRA_JS_MODULES += [
+     "AboutNewTab.sys.mjs",
 +    "ABrowserAgents.sys.mjs",
 +    "ABrowserBangs.sys.mjs",
 +    "ABrowserBangsData.sys.mjs",
@@ -25,6 +24,5 @@
 +    "ABrowserTypingParent.sys.mjs",
 +    "ABrowserZenChild.sys.mjs",
 +    "ABrowserZenParent.sys.mjs",
-     "HomePage.sys.mjs",
-     "LaterRun.sys.mjs",
-     "LinksCache.sys.mjs",
+     "BrowserDOMWindow.sys.mjs",
+     "BrowserUIUtils.sys.mjs",
