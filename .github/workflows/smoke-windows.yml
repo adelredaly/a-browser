@@ -1,0 +1,33 @@
+# Installs the build from build-windows on a clean Windows runner, opens it, loads two pages, screenshots.
+# This is the gate that A Record 1.0.4 taught us to keep: the build passing is not the app working.
+name: smoke-windows
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: 'run id of build-windows', required: true }
+  workflow_run:
+    workflows: [build-windows]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: a-browser-windows
+          path: built
+          run-id: ${{ inputs.run_id || github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pillow pywin32
+      - name: Install, open, check
+        run: python smoke/check-install.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: smoke-report, path: out }
