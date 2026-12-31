@@ -35,6 +35,11 @@ BASE = B.get("APP_BASENAME", "ABrowser")
 DISP = B.get("APP_DISPLAYNAME", "A Browser")
 
 ROOTS = [pathlib.Path(r"C:\Program Files"), pathlib.Path(r"C:\Program Files (x86)")]
+# A Browser installs per-user since 0.1.1 (RequestExecutionLevel user, InstallDir %LOCALAPPDATA%),
+# so a silent install lands here and nowhere under Program Files.
+_local = os.environ.get("LOCALAPPDATA")
+if _local:
+    ROOTS.append(pathlib.Path(_local))
 
 def top_dirs():
     """Top-level folders under both Program Files roots. A deep walk takes minutes, so we only ever
