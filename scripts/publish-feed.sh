@@ -40,5 +40,5 @@ cat > docs/updates/latest.json <<J
   }
 }
 J
-echo "wrote docs/updates/latest.json and docs/updates/release/$BUILD_TARGET_WIN/update.xml"
+echo "wrote docs/updates/release/$BUILD_TARGET_WIN/update.xml and docs/updates/latest.json"
 echo "$SHA  $ASSET  $SIZE bytes  -> $DL"

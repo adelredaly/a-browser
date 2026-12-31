@@ -38,9 +38,9 @@ Adel's rule: one build is 80 minutes, so no build until the work is reviewed. Th
 
 ## C2. Decisions taken (31 Dec, 04:35) and where they land
 
-- [x] `--with-app-name=a-browser`, `--with-app-basename=ABrowser` (no space: the basename is used in build file names), display name "A Browser" via `MOZ_APP_DISPLAYNAME` in `branding/<ours>/configure.sh` (hover only).
+- [x] `--with-app-name=abrowser`, `--with-app-basename=ABrowser` (no space, no hyphen: the app name and basename go into build file names), display name "A Browser" via `MOZ_APP_DISPLAYNAME` in `source/browser/branding/a-browser/configure.sh` (hover only).
 - [x] User-Agent stays "Firefox" — compatibility, not a brand leak.
-- [x] MAR: our own channel id `abrowser-release`, Mozilla's public certs, no Folio `.der` files, empty `<updates></updates>` at our Pages URL.
+- [x] MAR: our own channel id `a-browser-release`, Mozilla's public certs, no Folio `.der` files, empty `<updates></updates>` at our Pages URL.
 - [ ] `about:folio` → `about:a-browser`, including all call sites (18 uses in 8 files) and the chrome registration, together.
 - [ ] Profile directory in AppData named ours (follows `APP_BASENAME`).
 - [ ] `distribution/policies.json` search engines checked for old names.
