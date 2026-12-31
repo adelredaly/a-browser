@@ -198,11 +198,11 @@
         const lines = [];
         lines.push(["name", tab.label || "New Tab"]);
         if (host) lines.push(["sub", host]);
-        if (!c) lines.push(["sub", "Reading..."]);
+        if (!c) lines.push(["sub", "Reading…"]);
         else if (c.hibernated) lines.push(["row", "Hibernated", "0 MB, no CPU"]);
         else {
           lines.push(["row", "Memory", mb(c.bytes)]);
-          lines.push(["row", "CPU", c.cpu == null ? "..." : (c.cpu < 1 ? "idle" : c.cpu.toFixed(0) + "%")]);
+          lines.push(["row", "CPU", c.cpu == null ? "…" : (c.cpu < 1 ? "idle" : c.cpu.toFixed(0) + "%")]);
           if (c.sharedWith) lines.push(["sub", `Shares a process with ${c.sharedWith} other tab${c.sharedWith > 1 ? "s" : ""}; the memory is split.`]);
         }
         if (left != null && !(c && c.hibernated)) lines.push(["sub", left <= 1 ? "Hibernates in a minute." : `Hibernates in ${left} min if you leave it.`]);

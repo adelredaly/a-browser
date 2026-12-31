@@ -1,0 +1,24 @@
+--- a/toolkit/themes/shared/global-shared.css
++++ b/toolkit/themes/shared/global-shared.css
+@@ -12,6 +12,9 @@
+ @import url("chrome://global/locale/intl.css");
+ @import url("chrome://global/content/widgets.css");
+ 
++/* A Browser: the chrome palette for every XUL window A Browser shows (the Library, dialogs, prompts). */
++@import url("chrome://browser/content/a-browser-settings/a-browser-tokens.css");
++
+ @import url("close-icon.css");
+ 
+ @namespace xul url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
+@@ -52,8 +55,9 @@
+     --toolbar-color-scheme: dark;
+   }
+ 
+-  background-color: -moz-Dialog;
+-  color: -moz-DialogText;
++  /* A Browser: the same black and the same white as the browser window, never the desktop's system colors. */
++  background-color: var(--ab-surface);
++  color: var(--ab-text);
+   font: message-box;
+   -moz-box-collapse: legacy;
+ 

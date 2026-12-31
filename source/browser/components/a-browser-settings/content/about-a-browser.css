@@ -1,20 +1,19 @@
-/* A Browser settings. Dark, laid out like Zen's settings: icon categories on the left, a search bar
-   above the content, one pane at a time, section cards with a grey description under each heading. */
+/* A Browser settings. Black like the rest of the browser: every surface is a token from a-browser-tokens.css.
+   --accent still follows the current space (about-a-browser.js applyPalette), so the page keeps the one accent the
+   window has; it is only ever used for the thing that is chosen, focused or active. */
 :root {
-  /* --accent and --base follow the current space (about-a-browser.js applyPalette): its wallpaper's colors, or the space color.
-     Everything else is mixed from them, so the page is colored like the sidebar. */
-  --accent: #5a8dff;
-  --base: #1c1b22;
-  --bg: color-mix(in srgb, var(--accent) 7%, var(--base));
-  --nav-bg: var(--bg);
-  --text: #fbfbfe;
-  --text-2: rgba(251, 251, 254, 0.72);
-  --text-3: rgba(251, 251, 254, 0.5);
-  --card: color-mix(in srgb, var(--accent) 9%, color-mix(in srgb, white 7%, var(--base)));
-  --card-hover: color-mix(in srgb, var(--accent) 13%, color-mix(in srgb, white 11%, var(--base)));
-  --border: color-mix(in srgb, var(--accent) 16%, rgba(251, 251, 254, 0.08));
-  --field: color-mix(in srgb, var(--accent) 14%, color-mix(in srgb, white 16%, var(--base)));
-  --selected: color-mix(in srgb, var(--accent) 34%, transparent);
+  --accent: var(--ab-accent);
+  --base: var(--ab-surface);
+  --bg: var(--ab-void);
+  --nav-bg: var(--ab-void);
+  --text: var(--ab-text);
+  --text-2: var(--ab-text-2);
+  --text-3: var(--ab-text-3);
+  --card: var(--ab-surface);
+  --card-hover: var(--ab-surface-3);
+  --border: var(--ab-line);
+  --field: var(--ab-fill);
+  --selected: var(--ab-fill-active);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   color-scheme: dark;
 }
@@ -71,7 +70,7 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .row-label { flex: 1; min-width: 0; }
 /* Checkbox, like Zen's settings: a square that fills with the accent when on */
 .check { position: relative; flex: 0 0 18px; width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--text-3); transition: background-color 0.15s ease, border-color 0.15s ease; }
-.check::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform 0.2s var(--spring); }
+.check::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--ab-accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform 0.2s var(--spring); }
 .row[aria-checked="true"] .check { background: var(--accent); border-color: var(--accent); }
 .row[aria-checked="true"] .check::after { transform: rotate(45deg) scale(1); }
 .range-row { display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 0 18px 0 16px; }
@@ -119,8 +118,8 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .text-field:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
 .row-btn { min-height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--field); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
 .row-btn:hover { background: var(--card-hover); }
-.row-btn.danger { color: #ff8a8a; }
-.row-btn.danger:hover { background: rgba(255, 90, 90, 0.16); }
+.row-btn.danger { color: var(--ab-danger); }
+.row-btn.danger:hover { background: var(--ab-danger-soft); }
 
 /* Keyboard Shortcuts pane (rebuilt 2026-11-26): name on the left, the keys as chips in one right-aligned column, the
    reset / remove icons just before them, a conflict as a strip under its row. Nothing wraps or gets pushed. */
@@ -160,8 +159,8 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .keys-msg:empty { display: none; }
 .keys-msg-text { flex: 1; min-width: 0; }
 .keys-msg-text b { color: var(--text); font-weight: 600; }
-.row-btn.primary { background: var(--accent); border-color: var(--accent); color: #15121f; font-weight: 600; }
-.row-btn.primary:hover { background: color-mix(in srgb, var(--accent) 85%, #fff); }
+.row-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--ab-accent-ink); font-weight: 600; }
+.row-btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ab-accent-ink)); }
 
 /* Zen-style details: pane title icons, group separators, external-link rows, padded notes */
 .pane-title { display: flex; align-items: center; gap: 10px; }
@@ -171,7 +170,7 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .row-note.pad { padding: 14px 16px; font-size: 14px; color: var(--text-2); }
 .row-note.block { display: block; margin-top: 2px; }
 .check.radio { border-radius: 50%; }
-.check.radio::after { left: 4px; top: 4px; width: 6px; height: 6px; border: none; border-radius: 50%; background: #fff; transform: scale(0); }
+.check.radio::after { left: 4px; top: 4px; width: 6px; height: 6px; border: none; border-radius: 50%; background: var(--ab-accent-ink); transform: scale(0); }
 .row[aria-checked="true"] .check.radio::after { transform: scale(1); }
 .row-label { display: flex; flex-direction: column; }
 
@@ -203,7 +202,7 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .wallpaper-preview { height: 96px; margin: 0 18px 10px; border-radius: 10px; background: var(--card-hover) center/cover no-repeat; border: 1px solid var(--border); }
 
 /* See-through window: no solid page color; panels are translucent so the glass shows through. */
-:root[seethrough] { --bg: transparent; --nav-bg: transparent; --card: rgba(43, 42, 51, 0.55); --card-hover: rgba(52, 51, 61, 0.65); --field: rgba(66, 65, 77, 0.6); }
+:root[seethrough] { --bg: transparent; --nav-bg: transparent; --card: color-mix(in srgb, var(--ab-surface-2) 55%, transparent); --card-hover: color-mix(in srgb, var(--ab-surface-2) 70%, transparent); --field: color-mix(in srgb, var(--ab-surface-2) 60%, transparent); }
 :root[seethrough] body { background: transparent; }
 
 .row.static.col { padding-top: 10px; }
@@ -218,48 +217,18 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .about-tag { color: var(--text-3); margin-top: 1px; }
 .about-ver { font-size: 13px; color: var(--text-3); margin-top: 6px; }
 
-/* Light (2026-11-24): follows Settings > Appearance like the browser frame (Light, or System on a light desktop).
-   --base comes inline from the browser's palette (dark), hence !important here. */
-@media (prefers-color-scheme: light) {
-  :root {
-    --base: #f5f4f9 !important;
-    --bg: color-mix(in srgb, var(--accent) 4%, #f5f4f9);
-    --text: #1c1a23;
-    --text-2: rgba(28, 26, 35, 0.72);
-    --text-3: rgba(28, 26, 35, 0.52);
-    --card: #ffffff;
-    --card-hover: color-mix(in srgb, var(--accent) 6%, #ffffff);
-    --border: color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, 0.09));
-    --field: color-mix(in srgb, var(--accent) 6%, #f1f0f5);
-    --selected: color-mix(in srgb, var(--accent) 22%, transparent);
-    color-scheme: light;
-  }
-}
+/* Light: A Browser's own Look setting puts [a-browser-light] on this page (about-a-browser.js), and the tokens
+   (a-browser-tokens.css) carry every color over, so nothing here is re-declared. */
+:root[a-browser-light] { color-scheme: light; }
 
 /* ---- Settings polish (2026-11-25) ---- */
-/* Colored icon tiles in the side list: each section has its own color, so the eye finds it without reading. */
-.nav-tile { width: 26px; height: 26px; flex: none; border-radius: 8px; display: grid; place-items: center; color: #fff;
-  background: var(--tile, #6b6b7a); box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+/* Icon tiles in the side list: one surface for every section, the accent for the one you are in. Sixteen different
+   tile colors read as noise next to a black window, and the icon already says which section it is. */
+.nav-tile { width: 26px; height: 26px; flex: none; border-radius: 8px; display: grid; place-items: center; color: var(--ab-text);
+  background: var(--ab-surface-3); box-shadow: inset 0 1px 0 var(--ab-line); }
 .nav-tile .nav-icon { width: 16px; height: 16px; flex-basis: 16px; }
 .nav-item { gap: 12px; }
-.nav-item[data-pane="looks"] { --tile: #8b6cf0; }
-.nav-item[data-pane="tabs"] { --tile: #3d8bfd; }
-.nav-item[data-pane="perf"] { --tile: #f08c2e; }
-.nav-item[data-pane="keys"] { --tile: #6b7280; }
-.nav-item[data-pane="mods"] { --tile: #d65db1; }
-.nav-item[data-pane="sync"] { --tile: #2bb3a3; }
-.nav-item[data-pane="search"] { --tile: #4a90e2; }
-.nav-item[data-pane="privacy"] { --tile: #3aa76d; }
-.nav-item[data-pane="passwords"] { --tile: #e2a93b; }
-.nav-item[data-pane="appearance"] { --tile: #b064e8; }
-.nav-item[data-pane="downloads"] { --tile: #2d9cdb; }
-.nav-item[data-pane="tabsbrowsing"] { --tile: #5b8def; }
-.nav-item[data-pane="access"] { --tile: #2f80ed; }
-.nav-item[data-pane="languages"] { --tile: #e9573f; }
-.nav-item[data-pane="perms"] { --tile: #7f8c8d; }
-.nav-item[data-pane="about"] { --tile: #9d8cff; }
-.nav-item[data-pane="ext"] { --tile: #27ae60; }
-.nav-item[aria-current="page"] .nav-tile { box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 0 2px color-mix(in srgb, var(--tile) 45%, transparent); }
+.nav-item[aria-current="page"] .nav-tile { box-shadow: inset 0 1px 0 var(--ab-line), 0 0 0 2px color-mix(in srgb, var(--ab-accent) 45%, transparent); }
 
 /* Short choice lists as one row of pills (page size, light/dark, clock) instead of a tall list of radios. */
 .body.seg { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px; }
@@ -267,7 +236,7 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
   background: var(--field); transition: background-color .15s ease, color .15s ease, transform .15s ease; }
 .body.seg > .row:hover { background: var(--card-hover); }
 .body.seg > .row .check { display: none; }
-.body.seg > .row[aria-checked="true"] { background: var(--accent); color: #15121f; font-weight: 600; }
+.body.seg > .row[aria-checked="true"] { background: var(--accent); color: var(--ab-accent-ink); font-weight: 600; }
 .body.seg > .row:active { transform: scale(.97); }
 .body.seg > .row-note { flex-basis: 100%; padding: 4px 2px 0; }
 
@@ -286,7 +255,7 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .preset-add .text-field:nth-child(1) { width: 96px; flex: none; }
 .preset-add .text-field:nth-child(2) { width: 160px; flex: none; }
 .preset-add .text-field:nth-child(3) { flex: 1 1 220px; min-width: 0; }
-.text-field[aria-invalid="true"] { outline: 2px solid #e5484d; }
+.text-field[aria-invalid="true"] { outline: 2px solid var(--ab-danger); }
 
 .body.seg > .zoom-sites { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .zoom-sites > .row { width: 100% !important; border-radius: 10px !important; background: transparent; padding: 6px 4px; gap: 8px; display: flex; }
@@ -299,7 +268,7 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 
 /* Sidebar icons in the accent (2026-11-26, Sammy: "a lot of colors, make them accented"). */
 .nav-item .nav-tile { background: color-mix(in srgb, var(--accent) 18%, transparent) !important; color: var(--accent) !important; box-shadow: none !important; }
-.nav-item[aria-current="page"] .nav-tile { background: var(--accent) !important; color: #15121f !important; }
+.nav-item[aria-current="page"] .nav-tile { background: var(--accent) !important; color: var(--ab-accent-ink) !important; }
 
 /* Limiters (Performance, 2026-11-26): gauge + switch + slider, all in the space's accent. */
 .lim-card { position: relative; margin-bottom: 16px; padding: 16px 18px 14px; border-radius: 14px; overflow: hidden;
@@ -307,7 +276,7 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
   border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border)); }
 .lim-card[off] { border-color: var(--border); }
 .lim-head { display: flex; align-items: center; gap: 10px; }
-.lim-head-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.lim-head-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .lim-title-wrap { flex: 1; min-width: 0; }
 .lim-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .lim-sub { margin: 2px 0 0; font-size: 13px; color: var(--text-3); }
@@ -316,7 +285,7 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .lim-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 3px;
   background: var(--text-3); transition: transform .22s var(--spring), background-color .2s ease; }
 .lim-switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
-.lim-switch[aria-checked="true"]::after { transform: translateX(21px); background: #fff; }
+.lim-switch[aria-checked="true"]::after { transform: translateX(21px); background: var(--ab-text); }
 .lim-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .lim-gauge-wrap { display: flex; justify-content: center; padding: 26px 0 2px; }
@@ -360,15 +329,8 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .lim-card[data-kind="ram"] { margin-right: 16px; }
 @media (max-width: 1000px) { .lim-card { display: block; width: auto; } .lim-card[data-kind="ram"] { margin-right: 0; } }
 
-/* See-through in LIGHT mode (2026-11-26): white frosted cards on the white frost, like Zen's light glass (the dark
-   translucent cards above are for dark mode only). */
-@media (prefers-color-scheme: light) {
-  :root[seethrough] {
-    --bg: transparent; --nav-bg: transparent;
-    --card: rgba(255, 255, 255, 0.55); --card-hover: rgba(255, 255, 255, 0.72);
-    --field: rgba(255, 255, 255, 0.6); --border: rgba(0, 0, 0, 0.08);
-  }
-}
+/* See-through in light mode needs no rule of its own: the glass is mixed from --ab-surface-2, which the tokens
+   already flip to white under [a-browser-light]. */
 
 /* Quick settings dropdowns (2026-11-27): the tile opens a menu of its choices, accented like the sidebar menus. */
 .quick-wrap { position: relative; display: flex; }
@@ -382,7 +344,7 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
   background: color-mix(in srgb, var(--accent) 8%, var(--base)); box-shadow: 0 14px 40px rgba(0, 0, 0, .45); transform-origin: top center; }
 .quick-opt { all: unset; display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 8px; font-size: 14px; cursor: default; }
 .quick-opt:hover, .quick-opt:focus-visible { background: color-mix(in srgb, var(--accent) 22%, transparent); }
-.quick-opt[aria-selected="true"] { background: var(--accent); color: #15121f; font-weight: 600; }
+.quick-opt[aria-selected="true"] { background: var(--accent); color: var(--ab-accent-ink); font-weight: 600; }
 .quick-opt[aria-selected="true"]::after { content: ""; margin-inline-start: auto; width: 5px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -1px); }
 .card:has(> .body.quick) { overflow: visible; }
 /* Essentials rows (2026-11-27): name | address | Remove on a grid; the address shrinks and is cut, never the name. */
@@ -415,7 +377,7 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .cp-field { display: flex; flex-direction: column; gap: 4px; }
 .cp-lab { font-size: 11.5px; color: var(--text-3); }
 .cp-hex { width: 92px; font-variant-numeric: tabular-nums; text-transform: uppercase; }
-.cp-hex.bad { border-color: #e36a6a !important; }
+.cp-hex.bad { border-color: var(--ab-danger) !important; }
 .cp-num { width: 58px; font-variant-numeric: tabular-nums; }
 .cp-val { width: 100%; max-width: 260px; appearance: none; height: 12px; border-radius: 999px; background: linear-gradient(90deg, #000, var(--cp-top, #fff)); }
 .cp-val::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; background: transparent; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
@@ -431,10 +393,9 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .typing-pack[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
 .typing-play { grid-row: 1 / span 2; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 30%, transparent); position: relative; }
 .typing-play::after { content: ""; position: absolute; left: 11px; top: 9px; border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
-.typing-pack[aria-checked="true"] .typing-play { background: var(--accent); color: #15121f; }
+.typing-pack[aria-checked="true"] .typing-play { background: var(--accent); color: var(--ab-accent-ink); }
 .typing-name { font-size: 14px; font-weight: 600; }
 .typing-note { font-size: 12.5px; color: var(--text-3); }
-.nav-item[data-pane="sounds"] { --tile: #e0679a; }
 /* AI assistants card */
 .row.static.ai-setup { gap: 12px; }
 .ai-cmd { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12.5px ui-monospace, monospace; padding: 8px 10px;
@@ -470,7 +431,7 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .te-loop[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .te-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .te-spacer { flex: 1; }
-.te-save { background: var(--accent) !important; color: #15121f !important; border-color: transparent !important; font-weight: 600; }
+.te-save { background: var(--accent) !important; color: var(--ab-accent-ink) !important; border-color: transparent !important; font-weight: 600; }
 
 /* ---- Music player (2026-11-27): the orb, the transport, the track cards ---- */
 .mp { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: center; padding: 18px 20px 8px; }
@@ -492,7 +453,7 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .mp-shuffle[aria-pressed="true"]::before { opacity: 1; background-color: var(--mp1, var(--accent)); }
 .mp-play { width: 58px; height: 58px; background: var(--mp1, var(--accent)); box-shadow: 0 8px 26px color-mix(in srgb, var(--mp1, var(--accent)) 45%, transparent); }
 .mp-play:hover { background: var(--mp2, var(--accent)); }
-.mp-play::before { background-color: #15121f; mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%3E%3Cpath%20d%3D%22M8%205.5v13a1%201%200%200%200%201.5.86l10.5-6.5a1%201%200%200%200%200-1.72L9.5%204.64A1%201%200%200%200%208%205.5z%22/%3E%3C/svg%3E"); width: 24px; height: 24px; margin-left: 3px; }
+.mp-play::before { background-color: var(--ab-accent-ink); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%3E%3Cpath%20d%3D%22M8%205.5v13a1%201%200%200%200%201.5.86l10.5-6.5a1%201%200%200%200%200-1.72L9.5%204.64A1%201%200%200%200%208%205.5z%22/%3E%3C/svg%3E"); width: 24px; height: 24px; margin-left: 3px; }
 .mp-play.playing::before { mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%3E%3Crect%20x%3D%226.5%22%20y%3D%225%22%20width%3D%224%22%20height%3D%2214%22%20rx%3D%221.2%22/%3E%3Crect%20x%3D%2213.5%22%20y%3D%225%22%20width%3D%224%22%20height%3D%2214%22%20rx%3D%221.2%22/%3E%3C/svg%3E"); margin-left: 0; }
 .mp-list-head { padding: 10px 20px 0; font-size: 13px; font-weight: 600; color: var(--text-3); }
 .mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; padding: 10px 16px 14px; }
@@ -523,11 +484,10 @@ body { transition: background-color 0.4s ease; background: var(--bg); color: var
 .mp-btn .mp-ic { color: var(--text); }
 .mp-shuffle[aria-pressed="false"] .mp-ic { opacity: .55; }
 .mp-shuffle[aria-pressed="true"] .mp-ic { color: var(--mp1, var(--accent)); }
-.mp-play .mp-ic { color: #15121f; }
+.mp-play .mp-ic { color: var(--ab-accent-ink); }
 .mp-play .mp-ic-play { margin-left: 3px; }
 .mp-play .mp-ic-pause, .mp-play.playing .mp-ic-play { display: none; }
 .mp-play.playing .mp-ic-pause { display: block; }
-.nav-item[data-pane="ai"] { --tile: #c084fc; }
 .lim-card[unavailable] .lim-slider, .lim-card[unavailable] .lim-foot { opacity: .45; pointer-events: none; }
 
 .a-browser-sync-qr { display: block; width: 200px; height: 200px; margin: 14px 16px 4px; image-rendering: pixelated; background: #fff; padding: 10px; border-radius: 12px; }

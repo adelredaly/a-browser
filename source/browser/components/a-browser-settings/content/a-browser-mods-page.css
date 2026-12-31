@@ -1,10 +1,10 @@
 /* A Browser Settings > Mods (design approved 2026-12-20) */
 .pane:has(.mods:not(.agents)) { max-width: 1120px; }
 .content:has(.mods:not(.agents)) .searchbar, .pane:has(.mods:not(.agents)) > .pane-title { display: none; }
-.mods { --mink: #101014; --out: cubic-bezier(.2, .8, .2, 1); }
+.mods { --mink: var(--ab-accent-ink); --out: cubic-bezier(.2, .8, .2, 1); }
 .mods [hidden] { display: none !important; }
 .mods button { font: inherit; color: inherit; }
-.mods svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.mods svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .mods :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mods h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 650; letter-spacing: -.02em; }
 .mods h2.mh { margin: 34px 0 14px; font-size: 20px; font-weight: 650; }
@@ -14,7 +14,7 @@
 .mseg button[aria-pressed="true"] { background: var(--card-hover); color: var(--text); font-weight: 600; }
 .mnum { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-inline-start: 8px; border-radius: 10px; background: var(--accent); color: var(--mink); font-size: 12px; font-weight: 700; }
 .msw { display: block; position: relative; width: 44px; height: 26px; border-radius: 13px; background: color-mix(in srgb, var(--text) 24%, var(--base)); transition: background-color .2s; flex: none; }
-.msw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff; transition: transform .28s var(--out); }
+.msw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: var(--ab-text); transition: transform .28s var(--out); }
 [aria-checked="true"] > .msw { background: var(--accent); } [aria-checked="true"] > .msw::after { transform: translateX(18px); background: var(--mink); }
 .mtog { border: 0; background: none; padding: 8px 2px; cursor: pointer; display: flex; align-items: center; gap: 12px; color: var(--text-2) !important; }
 .mcta { height: 42px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: var(--mink) !important; font-weight: 650 !important; cursor: pointer; white-space: nowrap; }
@@ -24,7 +24,7 @@
 .mpv.on { box-shadow: 0 0 0 2px var(--accent); }
 .mscene { position: absolute; left: 0; top: 0; width: 640px; height: 400px; transform-origin: 0 0; transform: scale(var(--s, .5)); pointer-events: none; }
 .mscene.before { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
-.mline { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .25); opacity: 0; pointer-events: none; }
+.mline { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--ab-text); box-shadow: 0 0 0 1px var(--ab-line); opacity: 0; pointer-events: none; }
 .wipe > .mline, .mstage > .mline, .mhero .mline { opacity: 1; }
 /* banner: no card (0.5.2b, "its card is solid... looks vibecoded"): the words sit on the page, the window leans in and runs off the edge */
 .mhero { position: relative; height: 360px; margin: 8px -48px 0 0; overflow: hidden; }
@@ -58,7 +58,7 @@ button.mpv { font-size: inherit; } .mhero > button.mpv { animation: mwipe 9s cub
 /* one mod */
 .mback { display: inline-flex; gap: 8px; align-items: center; height: 38px; padding: 0 12px 0 8px; margin-inline-start: -8px; border: 0; border-radius: 9px; background: none; color: var(--text-2) !important; cursor: pointer; } .mback:hover { background: var(--card-hover); }
 .mstage { max-height: calc(100vh - 290px); margin-top: 10px; border-radius: 16px; cursor: default; } .mstage input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
-.mstage > .mline::after { content: ""; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / .35); } .mstage > .mline svg { position: absolute; z-index: 1; left: 50%; top: 50%; margin: -9px; color: #111; }
+.mstage > .mline::after { content: ""; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: var(--ab-text); box-shadow: 0 2px 10px rgb(0 0 0 / .35); } .mstage > .mline svg { position: absolute; z-index: 1; left: 50%; top: 50%; margin: -9px; color: var(--ab-accent-ink); }
 .munder { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 18px; } .munder h1 { font-size: 26px; } .munder p { margin: 3px 0 0; color: var(--text-2); }
 .mlow { display: flex; justify-content: space-between; gap: 40px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); } .mlow ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; color: var(--text-2); } .mlow li { display: flex; gap: 10px; } .mlow li svg { color: var(--accent); margin-top: 2px; }
 .mfacts { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px; color: var(--text-3); font-size: 14px; white-space: nowrap; }

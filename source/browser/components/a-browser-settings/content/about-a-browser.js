@@ -4,6 +4,27 @@ const prefs = globalThis.Services?.prefs ?? ChromeUtils.importESModule("resource
 const SVC = globalThis.Services ?? ChromeUtils.importESModule("resource://gre/modules/Services.sys.mjs").Services;
 const wm = SVC.wm;
 
+// Dark is A Browser's default; Light is the Look setting, not the desktop. The window that holds this page has already
+// worked the choice out (a-browser-window.js ABrowserScheme sets [a-browser-light] on the window), so this page reads it
+// there and follows it live. If the window cannot be reached, the same rule is computed from the pref here.
+const LOOK_PREFS = ["layout.css.prefers-color-scheme.content-override", "a-browser.seethrough.active", "a-browser.theme.wallpaper.path"];
+const syncLook = () => {
+  let light = false;
+  try {
+    const top = window.browsingContext?.topChromeWindow;
+    if (top) {
+      light = top.document.documentElement.hasAttribute("a-browser-light");
+    } else {
+      const o = prefs.getIntPref(LOOK_PREFS[0], 0);
+      light = o === 1 || (o !== 0 && !window.matchMedia("(prefers-color-scheme: dark)").matches);
+    }
+  } catch (e) { light = false; }
+  document.documentElement.toggleAttribute("a-browser-light", light);
+};
+syncLook();
+for (const name of LOOK_PREFS) prefs.addObserver(name, syncLook);
+window.addEventListener("unload", () => { for (const name of LOOK_PREFS) prefs.removeObserver(name, syncLook); }, { once: true });
+
 // See-through window: this page lets the glass show (its own panels turn translucent).
 const syncSeeThrough = () => document.documentElement.toggleAttribute("seethrough", prefs.getBoolPref("a-browser.seethrough.active", false));
 syncSeeThrough();
@@ -203,7 +224,7 @@ function aboutCard() {
   const head = el("div", "about-head");
   const mark = el("div", "about-mark");
   const words = el("div", "about-words");
-  words.append(el("div", "about-name", "A Browser"), el("div", "about-tag", "the web, collected"),
+  words.append(el("div", "about-name", "A Browser"), el("div", "about-tag", "The web, collected."),
     el("div", "about-ver", version ? `Version ${version} · built on Firefox ${version}` : "Built on Firefox"));
   head.append(mark, words);
   card.append(head);
@@ -244,7 +265,7 @@ function mozillaSignedIn() { return !!prefs.getStringPref("services.sync.usernam
 function routesCard() {
   const F = aBrowser();
   const card = el("div", "body");
-  if (!F) { card.append(el("div", "row-note", "Open a A Browser window to manage routing.")); return card; }
+  if (!F) { card.append(el("div", "row-note", "Open an A Browser window to manage routing.")); return card; }
   const spaces = F.spaces();
   const nameOf = (id) => spaces.find(s => s.id === id)?.name || "(deleted space)";
   const read = () => { try { const a = JSON.parse(prefs.getStringPref("a-browser.routes", "[]")); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -314,7 +335,7 @@ function presetsCard() {
 function spacesCard() {
   const F = aBrowser();
   const card = el("div", "body");
-  if (!F) { card.append(el("div", "row-note", "Open a A Browser window to manage spaces.")); return card; }
+  if (!F) { card.append(el("div", "row-note", "Open an A Browser window to manage spaces.")); return card; }
   const list = F.spaces();
   for (const s of list) {
     const row = el("div", "row static");
@@ -353,7 +374,7 @@ function spacesCard() {
 function essentialsCard() {
   const F = aBrowser();
   const card = el("div", "body");
-  if (!F) { card.append(el("div", "row-note pad", "Open a A Browser window to manage Essentials.")); return card; }
+  if (!F) { card.append(el("div", "row-note pad", "Open an A Browser window to manage Essentials.")); return card; }
   // 2026-11-27 (Sammy: "scrambled"): name | address (cut with ... , full one on hover) | Remove, as a grid so a long
   // address can never run over the name. Remove redraws the list (it called a draw() that didn't exist here).
   const draw = () => {
@@ -715,13 +736,13 @@ function aBrowserSyncCard() {
       body.append(
         button("Turn on A Browser Sync", () => { FS.create(); draw(); }),
         el("div", "row-note pad", "Already on another device? Paste its code:"), input,
-        button("Join", () => { try { FS.join(input.value); draw(); } catch (e) { msg.textContent = "That isn't a A Browser Sync code."; } }), msg);
+        button("Join", () => { try { FS.join(input.value); draw(); } catch (e) { msg.textContent = "That isn't an A Browser Sync code."; } }), msg);
       return;
     }
     const code = FS.pairingText();
     const img = el("img", "a-browser-sync-qr"); img.src = QR.encodeToDataURI(code, "M").src; img.alt = "A Browser Sync code";
     const status = el("div", "row-note pad",
-      FS.status === "syncing" ? "Syncing..." : FS.status === "ok" ? `Synced ${ago(FS.lastSync)}` : FS.status.startsWith("error") ? "Can't reach sync right now. A Browser keeps trying." : "Starting...");
+      FS.status === "syncing" ? "Syncing…" : FS.status === "ok" ? `Synced ${ago(FS.lastSync)}` : FS.status.startsWith("error") ? "Can't reach sync right now. A Browser keeps trying." : "Starting…");
     const shown = el("code", "a-browser-sync-text", code); shown.hidden = true;
     body.append(img, el("div", "row-note pad", "Scan with A Browser on your phone, or paste the code on another computer."), status,
       button("Copy code", () => { Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(code); }),
@@ -752,7 +773,7 @@ function arcCard() {
   const body = el("div", "body");
   const win = browserWin();
   const A = win?.ABrowserArc;
-  if (!A) { body.append(el("div", "row-note pad", "Open a A Browser window to import from Arc.")); return body; }
+  if (!A) { body.append(el("div", "row-note pad", "Open an A Browser window to import from Arc.")); return body; }
   const result = el("div", "row-note pad");
   const run = async (path) => {
     try {
@@ -784,7 +805,7 @@ function arcCard() {
 // Groups are separated in the nav like Zen's (main, Firefox-style, then extensions).
 const NAV_GROUPS = [
   ["looks", "tabs", "mods", "keys", "sounds", "ai", "sync", "search", "privacy", "passwords", "downloads", "tabsbrowsing", "perf"],
-  ["access", "languages", "perms", "community", "about"],
+  ["access", "languages", "perms", "about"],
   ["ext"],
 ];
 // A row that opens the matching page in Firefox's own settings.
@@ -793,7 +814,7 @@ const firefoxRows = (...pairs) => pairs.map(([label, hash]) => externalRow(label
 const nothingYet = (text) => () => { const c = el("div", "body"); c.append(el("div", "row-note pad", text)); return c; };
 
 const PANES = [
-  { id: "looks", name: "Look and Feel", icon: "look", blocks: [
+  { id: "looks", name: "Look and feel", icon: "look", blocks: [
     { head: "Quick settings", text: "The things people change most.", custom: quickCard, search: "quick settings appearance light dark mode theme colors sidebar right left icons only tabs clock time 12 24 hour new tab" },
     { head: "Browser layout", text: "Where your tabs and the address bar sit.", special: "layout", search: "browser layout address bar sidebar top bottom vertical horizontal compact island pill floating tabs" },
     { head: "Address bar", text: "Where the address bar opens when you use it.", custom: floatCard, search: "address bar url bar floating float spotlight center centered middle zen popup search box ctrl l ctrl t new tab" },
@@ -840,7 +861,7 @@ const PANES = [
     { head: "Toolbar buttons", text: "Hiding a button only removes it from view.", rows: elementsIn("Toolbar") },
     { head: "Address bar buttons", text: "Buttons inside the address bar.", rows: elementsIn("Address bar") },
   ] },
-  { id: "tabs", name: "Tab Management", icon: "tabs", blocks: [
+  { id: "tabs", name: "Tab management", icon: "tabs", blocks: [
     { head: "Spaces", text: "A space is a set of tabs with its own folders.", custom: spacesCard, search: "space spaces rename delete new workspaces" },
     { head: "Tab Islands", text: "Links you open from a page join it in a colored island. Click an island's color bar to collapse it; right-click it to change its color.", search: "tab islands group sort automatic folder opener", rows: [
       prefSwitch("Group tabs opened from the same page", "a-browser.tabs.islands", false, "tab islands group automatic"),
@@ -872,11 +893,11 @@ const PANES = [
         set: (v) => prefs.setIntPref("browser.sessionhistory.max_total_viewers", v) },
     ] },
   ] },
-  { id: "keys", name: "Keyboard Shortcuts", icon: "keys", blocks: [
+  { id: "keys", name: "Keyboard shortcuts", icon: "keys", blocks: [
     { head: "Show keys as you press them", text: "The keys you press pop up in the middle of the window, in your space's color, with what they do.", search: "show keys keystrokes popup recording screencast overlay", rows: [
       prefSwitch("Show keys as you press them", "a-browser.keyviz", true, "show keys keystrokes popup"),
     ] },
-    { head: "Keyboard Shortcuts", text: "", custom: keysCard,
+    { head: "Keyboard shortcuts", text: "", custom: keysCard,
       get search() { return "keyboard shortcuts keybinds hotkeys keys " + (browserWin()?.ABrowserKeys?.list().map((r) => r.name).join(" ") || ""); } },
   ] },
   { id: "sounds", name: "Sounds", icon: "sounds", blocks: [
@@ -1118,7 +1139,7 @@ function zoomCard() {
   const card = el("div", "body seg");
   const win = browserWin();
   const Z = win?.ABrowserZoom;
-  if (!Z) { card.append(el("div", "row-note pad", "Open a A Browser window to change the page size.")); return card; }
+  if (!Z) { card.append(el("div", "row-note pad", "Open an A Browser window to change the page size.")); return card; }
   const VALUES = [1, 1.1, 1.25, 1.5, 1.75, 2];
   const draw = async () => {
     const now = Math.round((await Z.get()) * 100);
@@ -1276,7 +1297,7 @@ function trackColors(tr) {
 function musicCard() {
   const body = el("div", "body music-card");
   const win = browserWin();
-  if (!win?.ABrowserMusic) { body.append(el("div", "row-note pad", "Open a A Browser window to play music.")); return body; }
+  if (!win?.ABrowserMusic) { body.append(el("div", "row-note pad", "Open an A Browser window to play music.")); return body; }
   const M = () => win.ABrowserMusic.leader();
   const player = el("div", "mp");
   const orb = el("canvas", "mp-orb"); orb.width = orb.height = 520; orb.setAttribute("aria-hidden", "true");
@@ -2195,7 +2216,7 @@ const mbText = (bytes) => bytes >= 1024 ** 3 ? (bytes / 1024 ** 3).toFixed(1) + 
 function perfCard() {
   const card = el("div", "body");
   const row = el("div", "row static col");
-  const l = el("span", "row-label", "Reading...");
+  const l = el("span", "row-label", "Reading…");
   const note = el("span", "row-note", "");
   row.append(l, note);
   card.append(row);
@@ -2237,6 +2258,9 @@ function draw() {
     if (gi > 0) navRoot.append(el("div", "nav-sep"));
     for (const id of ids) {
       const pane = PANES.find(p => p.id === id);
+      // An id in this list with no pane (renamed or dropped) costs one missing row, not the whole page:
+      // draw() builds the sidebar first, so an undefined pane here would throw before any pane rendered.
+      if (!pane) continue;
       const b = el("button", "nav-item");
       b.type = "button";
       b.dataset.pane = pane.id;

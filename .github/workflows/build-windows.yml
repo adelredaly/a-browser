@@ -82,9 +82,10 @@ jobs:
           for f in $rejfiles; do echo "## $f"; grep -E '^@@' "$f" | head -6; done
           # Known and accepted for this patch set (both generated against a slightly different upstream
           # revision). Anything else stops the build here, not after 80 minutes.
-          unexpected=$(echo "$rej" | grep -v -E '^(browser/themes/shared/browser-shared\.css|toolkit/themes/shared/illustrations/kit-confetti\.svg)$' || true)
-          if [ -n "$unexpected" ]; then
-            echo "UNEXPECTED rejects:"; echo "$unexpected"; exit 1
+          # The patch set applies to a pristine 162.0.1 with no rejects at all. Any reject is a real
+          # problem now, so nothing is allowlisted: fail here, in the first minutes, not after 80.
+          if [ -n "$rej" ]; then
+            echo "UNEXPECTED rejects:"; echo "$rej"; exit 1
           fi
           find . -name '*.rej' -delete
           cp -a "../repo/${SOURCE_DIR}/." .

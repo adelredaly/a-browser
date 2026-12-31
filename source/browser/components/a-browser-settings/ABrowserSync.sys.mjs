@@ -39,7 +39,7 @@ export const ABrowserSync = {
   /** Join with a pairing text from another device's QR. */
   join(text) {
     const m = /^a-browser-sync:1:([A-Za-z0-9_-]{43})$/.exec(String(text).trim());
-    if (!m) throw new Error("Not a A Browser Sync code");
+    if (!m) throw new Error("Not an A Browser Sync code");
     P.setStringPref(PREF_KEY, m[1]); this._cryptoKey = null; this._baseCache = {}; IOUtils.remove(this._basePath()).catch(() => {});
     this.start(); return true;
   },

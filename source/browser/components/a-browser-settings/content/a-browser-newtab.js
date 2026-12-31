@@ -2,6 +2,27 @@
    engine (or opens an address). Chrome page: Services and IOUtils are available. */
 const prefs = globalThis.Services?.prefs ?? ChromeUtils.importESModule("resource://gre/modules/Services.sys.mjs").Services.prefs;
 
+// Dark is A Browser's default; Light is the Look setting, not the desktop. The window that holds this page has already
+// worked the choice out (a-browser-window.js ABrowserScheme sets [a-browser-light] on the window), so this page reads it
+// there and follows it live. If the window cannot be reached, the same rule is computed from the pref here.
+const LOOK_PREFS = ["layout.css.prefers-color-scheme.content-override", "a-browser.seethrough.active", "a-browser.theme.wallpaper.path"];
+const syncLook = () => {
+  let light = false;
+  try {
+    const top = window.browsingContext?.topChromeWindow;
+    if (top) {
+      light = top.document.documentElement.hasAttribute("a-browser-light");
+    } else {
+      const o = prefs.getIntPref(LOOK_PREFS[0], 0);
+      light = o === 1 || (o !== 0 && !window.matchMedia("(prefers-color-scheme: dark)").matches);
+    }
+  } catch (e) { light = false; }
+  document.documentElement.toggleAttribute("a-browser-light", light);
+};
+syncLook();
+for (const name of LOOK_PREFS) prefs.addObserver(name, syncLook);
+window.addEventListener("unload", () => { for (const name of LOOK_PREFS) prefs.removeObserver(name, syncLook); }, { once: true });
+
 // Wallpaper: the image file the browser window saved (a-browser.theme.wallpaper.path), read here as a blob.
 let wallpaperUrl = "";
 let wallpaperGen = 0;

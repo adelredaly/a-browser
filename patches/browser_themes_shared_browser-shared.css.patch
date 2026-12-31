@@ -1,79 +1,18 @@
 --- a/browser/themes/shared/browser-shared.css
 +++ b/browser/themes/shared/browser-shared.css
-@@ -442,15 +442,13 @@
-   }
+@@ -34,6 +34,7 @@
+ @import url("chrome://browser/skin/customizableui/customizeMode.css");
+ @import url("chrome://browser/skin/UITour.css");
+ @import url("chrome://browser/skin/formautofill-notification.css");
++@import url("chrome://browser/content/a-browser-settings/a-browser-tokens.css");
  
-   @media (-moz-platform: linux) and (-moz-gtk-csd-reversed-placement: 0) {
--    :root:not([sizemode="normal"]) &[type="pre-tabs"],
--    :root[tiled] &[type="pre-tabs"] {
-+    :root:not([sizemode="normal"]) &[type="pre-tabs"] {
-       display: none;
-     }
-   }
- 
-   @media (-moz-gtk-csd-reversed-placement) {
--    :root:not([sizemode="normal"]) &[type="post-tabs"],
--    :root[tiled] &[type="post-tabs"] {
-+    :root:not([sizemode="normal"]) &[type="post-tabs"] {
-       display: none;
-     }
-   }
-@@ -609,21 +607,19 @@
- 
- /* Add space to the end of the tab strip and make that space click its last
-  * visible item: the last item of the customization target, or the private
-- * browsing and content analysis indicators that follow it. In Smart Window, the
-- * app menu button follows all of them. Edges next to the window controls keep
-- * their existing spacing, so these conditions mirror the window controls'
-- * placement and visibility (see .titlebar-buttonbox-container). */
-+ * browsing and content analysis indicators that follow it. Edges next to the
-+ * window controls keep their existing spacing, so these conditions mirror the
-+ * window controls' placement and visibility (see .titlebar-buttonbox-container). */
- /* stylelint-disable stylelint-plugin-mozilla/use-design-tokens -- edge padding isn't a design token, see --toolbar-edge-padding. */
--:root:not([ai-window], [privatebrowsingmode="temporary"], [contentanalysisactive])
-+:root:not([privatebrowsingmode="temporary"], [contentanalysisactive])
-   #TabsToolbar-customization-target
-   > :is(toolbarbutton, toolbaritem):nth-last-child(1 of :not([hidden])),
--:root:not([ai-window], [privatebrowsingmode="temporary"], [contentanalysisactive])
-+:root:not([privatebrowsingmode="temporary"], [contentanalysisactive])
-   #TabsToolbar-customization-target
-   > toolbarpaletteitem:nth-last-child(1 of :not([hidden]))
-   > :is(toolbarbutton, toolbaritem),
--:root[privatebrowsingmode="temporary"]:not([ai-window], [contentanalysisactive]) #TabsToolbar > .private-browsing-indicator-button,
--:root[contentanalysisactive]:not([ai-window]) #TabsToolbar > .content-analysis-indicator,
--:root[ai-window] #TabsToolbar > #PanelUI-button > #PanelUI-menu-button {
-+:root[privatebrowsingmode="temporary"]:not([contentanalysisactive]) #TabsToolbar > .private-browsing-indicator-button,
-+:root[contentanalysisactive] #TabsToolbar > .content-analysis-indicator {
-   :root:not([customtitlebar], [inFullscreen]) & {
-     padding-inline-end: var(--toolbar-edge-padding);
-   }
-@@ -1581,7 +1577,6 @@
- 
- #PictureInPicturePanel {
-   /* Panel variables will be tokenized in bug 2017979 */
--  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
-   width: var(--menu-panel-width-wide);
-   font: caption;
- }
-@@ -1728,14 +1723,6 @@
-   margin-inline-start: auto;
- }
- 
--/* Smart Window Toolbar styling. With vertical tabs, the app menu button
-- * follows the ask button and provides the end padding instead. */
--@media not -moz-pref("sidebar.verticalTabs") {
--  :root[ai-window] #nav-bar {
--    padding-inline-end: var(--toolbar-end-edge-padding);
--  }
--}
--
- /* AI window: hide nav bar on firstrun only; the address bar is shown at all
-    other times, including the Smart Window new tab and about:home. */
- :root[ai-window][aiwindow-first-run] {
-@@ -1791,3 +1778,2652 @@
+ :root,
+ body {
+@@ -1778,3 +1779,2628 @@
  #bookmarksToolbarFolderMenu {
    --menuitem-icon: url("chrome://browser/skin/places/bookmarksToolbar.svg");
  }
++
 +
 +/* ---- A Browser: Arc-style window ---------------------------------------------------- */
 +/* No close / minimize / maximize buttons on a tiling window manager (it handles windows). On floating desktops they
@@ -82,10 +21,6 @@
 +:root[a-browser-tiling] .titlebar-spacer { display: none !important; }
 +:root:not([a-browser-tiling]) .titlebar-spacer { display: none !important; }
 +
-+:root {
-+  --a-browser-frame: #131216;
-+  --a-browser-accent: #ce5caa;
-+}
 +/* One quiet frame color around everything: toolbar, sidebar and the gaps. */
 +#navigator-toolbox,
 +#nav-bar,
@@ -100,7 +35,7 @@
 +  margin: 0 8px 8px 2px;
 +  border-radius: 12px;
 +  overflow: clip;
-+  outline: 1px solid rgb(var(--a-browser-ink, 255 255 255) / 0.06);
++  outline: 1px solid rgb(var(--a-browser-ink) / 0.06);
 +  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 +}
 +
@@ -139,7 +74,7 @@
 +.a-browser-drag-ghost {
 +  position: fixed !important; z-index: 2147483647; pointer-events: none !important; margin: 0 !important;
 +  display: flex; align-items: center; justify-content: center;
-+  border-radius: 8px; background: rgba(40, 38, 44, 0.95);
++  border-radius: 8px; background: var(--ab-surface-3);
 +  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); scale: 1.08;
 +  transition: opacity 0.15s ease, scale 0.15s ease;
 +}
@@ -152,12 +87,12 @@
 +.a-browser-toast {
 +  position: fixed; z-index: 2147483647; left: 50%; bottom: 28px; translate: -50% 0;
 +  display: flex; align-items: center; gap: 16px; padding: 10px 12px 10px 18px;
-+  border-radius: 14px; background: var(--a-browser-panel-bg, #24222a); color: var(--a-browser-text, #f2eee8); font: menu; font-size: 14px;
++  border-radius: 14px; background: var(--a-browser-panel-bg); color: var(--a-browser-text); font: menu; font-size: 14px;
 +  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 +}
 +.a-browser-toast button {
 +  border: none; border-radius: 10px; padding: 6px 14px; cursor: pointer;
-+  background: var(--a-browser-accent); color: #fff; font: inherit; font-weight: 600;
++  background: var(--a-browser-accent); color: var(--ab-accent-ink); font: inherit; font-weight: 600;
 +}
 +
 +/* ---- A Browser: toolbar at the bottom (drag the address bar to the bottom edge) ---- */
@@ -166,19 +101,19 @@
 +  #tabbrowser-tabbox { margin: 8px 8px 0 2px; }
 +}
 +/* While dragging, the toolbar you can drop on glows faintly. */
-+[a-browser-drop-target] { box-shadow: inset 0 0 0 1px rgba(206, 92, 170, 0.5) !important; border-radius: 10px; }
++[a-browser-drop-target] { box-shadow: inset 0 0 0 1px var(--ab-accent) !important; border-radius: 10px; }
 +
 +/* ---- A Browser: toolbar at the top of the sidebar (Zen / Vivaldi layout) ---- */
 +/* The toolbar stays in its usual place in the DOM and is drawn over the sidebar's top area. */
 +:root[a-browser-sidebar-toolbar] #navigator-toolbox {
 +  position: fixed !important;
 +  top: 0;
-+  left: var(--a-browser-sidebar-left, 0px);
-+  width: var(--a-browser-sidebar-width, 280px);
++  left: var(--a-browser-sidebar-left);
++  width: var(--a-browser-sidebar-width);
 +  z-index: 3;
 +  background: transparent !important;
 +}
-+:root[a-browser-sidebar-toolbar] sidebar-main { padding-top: var(--a-browser-toolbar-height, 88px) !important; }
++:root[a-browser-sidebar-toolbar] sidebar-main { padding-top: var(--a-browser-toolbar-height) !important; }
 +:root[a-browser-sidebar-toolbar] #nav-bar {
 +  background: transparent !important;
 +  border: none !important;
@@ -213,10 +148,10 @@
 +   The button row stays at the top of the sidebar; only the address bar moves down. ---- */
 +:root[a-browser-sidebar-toolbar-bottom] #nav-bar #urlbar-container {
 +  position: fixed !important;
-+  left: calc(var(--a-browser-sidebar-left, 0px) + 6px);
-+  width: calc(var(--a-browser-sidebar-width, 280px) - 12px) !important;
++  left: calc(var(--a-browser-sidebar-left) + 6px);
++  width: calc(var(--a-browser-sidebar-width) - 12px) !important;
 +  /* just above the tool icons (spaces are at the top of the list now) */
-+  bottom: calc(var(--a-browser-tools-height, 52px) + 16px);
++  bottom: calc(var(--a-browser-tools-height) + 16px);
 +  margin: 0 !important;
 +  flex: none !important;
 +}
@@ -237,18 +172,18 @@
 +/* While it slides (a-browser-sidebar.js setHidden): the content keeps its full width and is revealed/clipped, so nothing re-wraps. */
 +:root[a-browser-sidebar-animating] #a-browser-sidebar { overflow: hidden; }
 +:root[a-browser-sidebar-animating] #a-browser-sidebar-body,
-+:root[a-browser-sidebar-animating] #a-browser-sidebar-bottom { min-width: calc(var(--a-browser-sidebar-inner, 260px) - var(--a-browser-sidebar-pad, 17px)); flex-shrink: 0; }
++:root[a-browser-sidebar-animating] #a-browser-sidebar-bottom { min-width: calc(var(--a-browser-sidebar-inner) - var(--a-browser-sidebar-pad)); flex-shrink: 0; }
 +/* Icons-only: pin the column to its exact width so centered icons don't drift while the 56 px bar slides. */
 +:root[a-browser-sidebar-animating][a-browser-sidebar-icons] #a-browser-sidebar-body,
-+:root[a-browser-sidebar-animating][a-browser-sidebar-icons] #a-browser-sidebar-bottom { width: calc(var(--a-browser-sidebar-inner, 56px) - var(--a-browser-sidebar-pad, 0px)); max-width: none; }
++:root[a-browser-sidebar-animating][a-browser-sidebar-icons] #a-browser-sidebar-bottom { width: calc(var(--a-browser-sidebar-inner) - var(--a-browser-sidebar-pad)); max-width: none; }
 +/* The toolbar drawn over the sidebar keeps its full width too and is clipped to the sidebar's current width. */
 +:root[a-browser-sidebar-animating][a-browser-sidebar-toolbar] #navigator-toolbox {
-+  width: var(--a-browser-sidebar-inner, 280px) !important;
-+  clip-path: inset(0 max(0px, calc(var(--a-browser-sidebar-inner, 280px) - var(--a-browser-sidebar-width, 280px))) 0 0);
++  width: var(--a-browser-sidebar-inner) !important;
++  clip-path: inset(0 max(0px, calc(var(--a-browser-sidebar-inner) - var(--a-browser-sidebar-width))) 0 0);
 +}
 +:root[a-browser-sidebar-animating][a-browser-sidebar-toolbar-bottom] #nav-bar #urlbar-container {
-+  width: calc(var(--a-browser-sidebar-inner, 280px) - 12px) !important;
-+  clip-path: inset(0 max(0px, calc(var(--a-browser-sidebar-inner, 280px) - var(--a-browser-sidebar-width, 280px))) 0 0);
++  width: calc(var(--a-browser-sidebar-inner) - 12px) !important;
++  clip-path: inset(0 max(0px, calc(var(--a-browser-sidebar-inner) - var(--a-browser-sidebar-width))) 0 0);
 +}
 +.a-browser-side-row { align-items: center; gap: 2px; }
 +#a-browser-sidebar-top { justify-content: space-between; padding-bottom: 8px; }
@@ -313,7 +248,7 @@
 +}
 +
 +/* Our sidebar: the address bar sits over its top, so the icon row and tabs start below it. */
-+:root[a-browser-sidebar-toolbar] #a-browser-sidebar { padding-top: var(--a-browser-toolbar-height, 88px); }
++:root[a-browser-sidebar-toolbar] #a-browser-sidebar { padding-top: var(--a-browser-toolbar-height); }
 +
 +/* Our sidebar: resize handle on the right edge (a-browser-sidebar.js). */
 +#a-browser-sidebar { position: relative; min-width: 0; }
@@ -332,12 +267,11 @@
 +
 +/* ---- A Browser sidebar views (History, Downloads) inside the sidebar. Colors are tokens for the theme editor. ---- */
 +:root {
-+  --a-browser-accent: #7aa2f7;
-+  --a-browser-accent-soft: color-mix(in srgb, var(--a-browser-accent) 22%, transparent);
-+  --a-browser-text: currentColor;
-+  --a-browser-muted: color-mix(in srgb, currentColor 58%, transparent);
-+  --a-browser-surface: color-mix(in srgb, currentColor 7%, transparent);
-+  --a-browser-grid: color-mix(in srgb, currentColor 10%, transparent);
++  --a-browser-accent-soft: var(--ab-accent-soft);
++  --a-browser-text: var(--ab-text);
++  --a-browser-muted: var(--ab-text-2);
++  --a-browser-surface: var(--ab-fill);
++  --a-browser-grid: var(--ab-line);
 +}
 +.a-browser-side-button[data-a-browser-icon="download"] .toolbarbutton-icon {
 +  mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216px%22 height=%2216px%22 viewBox=%220 0 16 16%22%3E%3Cpath fill=%22black%22 d=%22M7.984375 0c-.550781 0-1 .449219-1 1v8.585938L4.691406 7.292969C4.503906 7.105469 4.25 7 3.984375 7s-.519531.105469-.707031.292969c-.390625.390625-.390625 1.023437 0 1.414062l4 4c.390625.390625 1.023437.390625 1.414062 0l4-4c.390625-.390625.390625-1.023437 0-1.414062s-1.023437-.390625-1.414062 0L8.984375 9.585938V1c0-.550781-.449219-1-1-1m-6 14v2h12v-2zm0 0%22/%3E%3C/svg%3E");
@@ -372,9 +306,9 @@
 +.a-browser-dl-row-head { display: flex; align-items: center; gap: 4px; min-width: 0; }
 +.a-browser-dl-row-head > .a-browser-view-row-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 +.a-browser-dl-icon { all: unset; flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px;
-+  color: var(--a-browser-text, #fff); opacity: .7; cursor: pointer; transition: background-color .15s ease, opacity .15s ease; }
-+.a-browser-dl-icon:hover { opacity: 1; background: rgb(var(--a-browser-ink, 255 255 255) / 0.12); }
-+.a-browser-dl-icon.a-browser-dl-danger:hover { color: #ff8a8a; background: rgba(255, 90, 90, .18); }
++  color: var(--a-browser-text); opacity: .7; cursor: pointer; transition: background-color .15s ease, opacity .15s ease; }
++.a-browser-dl-icon:hover { opacity: 1; background: rgb(var(--a-browser-ink) / 0.12); }
++.a-browser-dl-icon.a-browser-dl-danger:hover { color: var(--ab-danger); background: var(--ab-danger-soft); }
 +.a-browser-view-row-title { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 +.a-browser-view-row-sub { font-size: 11px; color: var(--a-browser-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 +.a-browser-dl-bar { display: block; height: 3px; border-radius: 2px; background: var(--a-browser-grid); overflow: hidden; }
@@ -406,27 +340,27 @@
 +}
 +.a-browser-dl-btn:hover { background: var(--a-browser-accent-soft); }
 +.a-browser-dl-actions { flex-wrap: wrap; }
-+.a-browser-dl-btn.a-browser-dl-danger { color: #ff8a8a; }
++.a-browser-dl-btn.a-browser-dl-danger { color: var(--ab-danger); }
 +/* Simple download card (2026-12-16): time left + speed on one line, then bar, size, chart, actions. */
 +.a-browser-dl-now { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 2px; }
 +.a-browser-dl-left { font-size: 18px; font-weight: 700; }
 +.a-browser-dl-detail .a-browser-dl-bar { height: 5px; border-radius: 3px; }
-+.a-browser-dl-btn.primary { background: var(--a-browser-accent); color: var(--a-browser-accent-ink, #10131a); border-color: transparent; font-weight: 600; }
-+.a-browser-dl-btn.primary:hover { background: color-mix(in srgb, var(--a-browser-accent) 85%, #fff); }
-+.a-browser-dl-btn.danger { color: #ff8a8a; }
-+.a-browser-dl-btn.danger:hover { background: rgba(255, 90, 90, .18); }
-+.a-browser-dl-btn.a-browser-dl-danger:hover { background: rgba(255, 90, 90, .18); }
++.a-browser-dl-btn.primary { background: var(--a-browser-accent); color: var(--a-browser-accent-ink); border-color: transparent; font-weight: 600; }
++.a-browser-dl-btn.primary:hover { background: color-mix(in srgb, var(--a-browser-accent) 88%, var(--ab-accent-ink)); }
++.a-browser-dl-btn.danger { color: var(--ab-danger); }
++.a-browser-dl-btn.danger:hover { background: var(--ab-danger-soft); }
++.a-browser-dl-btn.a-browser-dl-danger:hover { background: var(--ab-danger-soft); }
 +
 +/* ---- A Browser Essentials: tiles with the site's own icon and color (a-browser-sidebar.js) ---- */
 +.a-browser-ess-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--a-browser-grid); }
 +.a-browser-ess-tile {
 +  position: relative; height: 56px; border-radius: 12px; cursor: pointer;
 +  display: flex; align-items: center; justify-content: center;
-+  background: color-mix(in srgb, var(--a-browser-ess-color, currentColor) 16%, var(--a-browser-surface));
++  background: color-mix(in srgb, var(--a-browser-ess-color) 16%, var(--a-browser-surface));
 +}
 +.a-browser-ess-tile:hover { filter: brightness(1.08); }
 +.a-browser-ess-icon { width: 24px; height: 24px; }
-+.a-browser-ess-letter { font-size: 18px; font-weight: 600; color: var(--a-browser-ess-color, currentColor); }
++.a-browser-ess-letter { font-size: 18px; font-weight: 600; color: var(--a-browser-ess-color); }
 +.a-browser-ess-remove {
 +  position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; min-width: 18px; padding: 0;
 +  border: none; border-radius: 6px; background: var(--a-browser-surface); cursor: pointer; opacity: 0;
@@ -440,7 +374,7 @@
 +:root[a-browser-empty] #a-browser-empty {
 +  display: flex; position: absolute; inset: 0; z-index: 10;
 +  flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-+  background: var(--a-browser-empty-bg, Canvas); color: CanvasText; text-align: center;
++  background: var(--a-browser-empty-bg); color: CanvasText; text-align: center;
 +}
 +.a-browser-empty-title { font-size: 18px; font-weight: 600; }
 +.a-browser-empty-sub { font-size: 13px; color: var(--a-browser-muted); }
@@ -468,8 +402,8 @@
 +  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background-color 0.2s ease;
 +}
 +.a-browser-space:hover { background: var(--a-browser-surface); }
-+.a-browser-space-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--a-browser-space-color, var(--a-browser-accent)); transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-+.a-browser-space.active { transform: scale(1.18); box-shadow: 0 0 0 2px var(--a-browser-space-color, var(--a-browser-accent)); }
++.a-browser-space-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--a-browser-space-color); transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
++.a-browser-space.active { transform: scale(1.18); box-shadow: 0 0 0 2px var(--a-browser-space-color); }
 +.a-browser-space.active .a-browser-space-dot { transform: scale(1.1); }
 +.a-browser-space-add { font-size: 15px; line-height: 1; color: var(--a-browser-muted); }
 +.a-browser-space-name { font-size: 12px; color: var(--a-browser-muted); margin-inline-start: 6px; }
@@ -503,7 +437,7 @@
 +/* Right-click menus (a-browser-sidebar.js). */
 +.a-browser-menu {
 +  position: fixed; z-index: 100; min-width: 180px; padding: 6px;
-+  border-radius: 12px; background: var(--a-browser-panel-bg, #1c1c22); color: var(--a-browser-text, #f1f1f4);
++  border-radius: 12px; background: var(--a-browser-panel-bg); color: var(--a-browser-text);
 +  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; gap: 2px;
 +  animation: aBrowserMenuIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 +}
@@ -524,7 +458,7 @@
 +  transition: --a-browser-tint 0.3s ease;
 +}
 +@keyframes aBrowserSwitch {
-+  from { opacity: 0; transform: translateX(calc(var(--a-browser-slide-dir, 1) * 46px)); }
++  from { opacity: 0; transform: translateX(calc(var(--a-browser-slide-dir) * 46px)); }
 +  to { opacity: 1; transform: none; }
 +}
 +#a-browser-sidebar-tabs.a-browser-switching { animation: aBrowserSwitch 0.25s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -538,7 +472,7 @@
 +.a-browser-space:hover { filter: grayscale(0); opacity: 1; }
 +.a-browser-space.active {
 +  width: auto; min-width: 26px; padding: 0 12px 0 5px; filter: none; opacity: 1; transform: none;
-+  background: color-mix(in srgb, var(--a-browser-space-color, var(--a-browser-accent)) 20%, transparent);
++  background: color-mix(in srgb, var(--a-browser-space-color) 20%, transparent);
 +  box-shadow: none; justify-content: flex-start; gap: 6px;
 +}
 +.a-browser-space-dot { flex: none; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -581,17 +515,7 @@
 +.a-browser-space-add { margin-inline-start: auto; width: 24px; font-size: 16px; color: var(--a-browser-muted); background: transparent; opacity: 0.8; filter: none; }
 +.a-browser-space-add:hover { background: var(--a-browser-surface); }
 +
-+/* ---- A Browser sidebar, dark palette (until the theme editor). Tokens: change these to re-theme. ---- */
-+:root {
-+  --a-browser-sidebar-bg: #17171b;
-+  --a-browser-text: #ececf1;
-+  --a-browser-muted: rgba(236, 236, 241, 0.56);
-+  --a-browser-surface: rgb(var(--a-browser-ink, 255 255 255) / 0.06);
-+  --a-browser-grid: rgb(var(--a-browser-ink, 255 255 255) / 0.09);
-+  --a-browser-accent: #9d8cff;
-+  --a-browser-accent-soft: rgba(157, 140, 255, 0.22);
-+  --a-browser-empty-bg: #17171b;
-+}
++/* ---- A Browser sidebar: every color is a token (a-browser-tokens.css); none is set here. ---- */
 +#a-browser-sidebar { background-color: var(--a-browser-sidebar-bg); color: var(--a-browser-text); }
 +
 +/* ---- Spaces bar, Create a Space, icon picker: matched to Zen (values read from Zen's CSS) ---- */
@@ -625,9 +549,9 @@
 +   sidebar, whatever the layout, side or width. */
 +:root #a-browser-sidebar #a-browser-sidebar-bottom > #a-browser-spaces { position: relative !important; }
 +#a-browser-spaces .a-browser-space-input { box-sizing: border-box !important; position: absolute; bottom: calc(100% + 8px); left: 50%;
-+  transform: translateX(-50%); width: min(160px, calc(var(--a-browser-sidebar-width, 230px) - 24px)); max-width: none !important; height: 30px;
-+  z-index: 30; padding: 5px 9px !important; font-size: 13px !important; background: var(--a-browser-sidebar-bg, #1d1d22) !important;
-+  border: 1px solid var(--a-browser-accent, #7c8cff) !important; border-radius: 8px !important; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
++  transform: translateX(-50%); width: min(160px, calc(var(--a-browser-sidebar-width) - 24px)); max-width: none !important; height: 30px;
++  z-index: 30; padding: 5px 9px !important; font-size: 13px !important; background: var(--a-browser-sidebar-bg) !important;
++  border: 1px solid var(--a-browser-accent) !important; border-radius: 8px !important; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 +/* Exact position and width are set by renameSpacePrompt (measured); these are only the fallback. */
 +
 +/* Create a Space: fills the sidebar. */
@@ -635,8 +559,8 @@
 +.a-browser-create-head { text-align: center; margin-top: 18px; }
 +.a-browser-create-title { font-size: large; font-weight: 700; margin: 0 0 6px; }
 +.a-browser-create-sub { margin: 0; font-size: 13px; opacity: 0.4; }
-+.a-browser-create-form { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: rgb(var(--a-browser-ink, 255 255 255) / 0.25) transparent; }
-+.a-browser-create-name-row { display: flex; align-items: center; gap: 8px; padding: 9px 8px; border-radius: 8px; background: rgb(var(--a-browser-ink, 255 255 255) / 0.05); }
++.a-browser-create-form { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: rgb(var(--a-browser-ink) / 0.25) transparent; }
++.a-browser-create-name-row { display: flex; align-items: center; gap: 8px; padding: 9px 8px; border-radius: 8px; background: rgb(var(--a-browser-ink) / 0.05); }
 +.a-browser-create-icon {
 +  appearance: none; position: relative; width: 28px; height: 22px; min-width: 28px; padding: 0; margin: 0;
 +  border: 1px dashed color-mix(in srgb, var(--a-browser-text) 50%, transparent); border-radius: 6px;
@@ -647,10 +571,10 @@
 +.a-browser-create-icon-inner.a-browser-icon-emoji { font-size: 14px; }
 +.a-browser-create-name { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: inherit; font: inherit; font-size: 14px; padding: 0; }
 +.a-browser-create-theme {
-+  appearance: none; border: none; border-radius: 8px; padding: 10px; background: rgb(var(--a-browser-ink, 255 255 255) / 0.05);
++  appearance: none; border: none; border-radius: 8px; padding: 10px; background: rgb(var(--a-browser-ink) / 0.05);
 +  color: inherit; font: inherit; font-size: 14px; cursor: pointer;
 +}
-+.a-browser-create-theme:hover { background: rgb(var(--a-browser-ink, 255 255 255) / 0.1); }
++.a-browser-create-theme:hover { background: rgb(var(--a-browser-ink) / 0.1); }
 +.a-browser-create-swatches { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 4px 0; }
 +.a-browser-create-swatches[hidden] { display: none; }
 +.a-browser-swatch { appearance: none; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: var(--sw); cursor: pointer; }
@@ -659,10 +583,10 @@
 +.a-browser-create-primary, .a-browser-create-secondary {
 +  appearance: none; width: 100%; border: none; border-radius: 8px; padding: 9px; font: inherit; font-size: 14px; cursor: pointer;
 +}
-+.a-browser-create-primary { background: color-mix(in srgb, var(--a-browser-text) 72%, transparent); color: #111; }
++.a-browser-create-primary { background: color-mix(in srgb, var(--a-browser-text) 72%, transparent); color: var(--ab-accent-ink); }
 +.a-browser-create-primary[disabled] { opacity: 0.55; cursor: default; }
-+.a-browser-create-secondary { background: rgb(var(--a-browser-ink, 255 255 255) / 0.05); color: inherit; }
-+.a-browser-create-secondary:hover { background: rgb(var(--a-browser-ink, 255 255 255) / 0.1); }
++.a-browser-create-secondary { background: rgb(var(--a-browser-ink) / 0.05); color: inherit; }
++.a-browser-create-secondary:hover { background: rgb(var(--a-browser-ink) / 0.1); }
 +@keyframes aBrowserRiseIn { from { opacity: 0; transform: translateY(20px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
 +@keyframes aBrowserRiseOut { from { opacity: 1; transform: none; filter: none; } to { opacity: 0; transform: translateY(20px); filter: blur(2px); } }
 +.a-browser-rise-in { animation: aBrowserRiseIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -670,7 +594,7 @@
 +
 +/* Icon picker panel (Zen: 250px wide, no panel padding). */
 +.a-browser-picker { --panel-width: 250px; --panel-padding: 0px; }
-+.a-browser-picker-body { width: 250px; display: flex; flex-direction: column; color: var(--a-browser-text, inherit); }
++.a-browser-picker-body { width: 250px; display: flex; flex-direction: column; color: var(--a-browser-text); }
 +.a-browser-picker-header { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; }
 +.a-browser-picker-balance { width: 22px; }
 +.a-browser-picker-tabs { display: flex; gap: 4px; }
@@ -678,14 +602,14 @@
 +  appearance: none; border: none; background: transparent; color: inherit; font: inherit; font-size: small;
 +  font-weight: 600; padding: 2px 6px; border-radius: 4px; cursor: pointer;
 +}
-+.a-browser-picker-tab:hover, .a-browser-picker-tab.selected { background: rgb(var(--a-browser-ink, 255 255 255) / 0.1); }
++.a-browser-picker-tab:hover, .a-browser-picker-tab.selected { background: rgb(var(--a-browser-ink) / 0.1); }
 +.a-browser-picker-none { appearance: none; width: 22px; height: 22px; padding: 2px; border: none; border-radius: 4px; background: transparent; color: inherit; cursor: pointer; }
-+.a-browser-picker-none:hover { background: rgb(var(--a-browser-ink, 255 255 255) / 0.1); }
++.a-browser-picker-none:hover { background: rgb(var(--a-browser-ink) / 0.1); }
 +.a-browser-picker-none img { width: 18px; height: 18px; }
 +.a-browser-picker-pages { display: flex; overflow: hidden; max-height: 260px; }
 +.a-browser-picker-page { min-width: 100%; display: flex; flex-direction: column; min-height: 0; }
 +.a-browser-picker-search {
-+  margin: 0 10px; padding: 4px 8px; border-radius: 6px; border: 1px solid rgb(var(--a-browser-ink, 255 255 255) / 0.25);
++  margin: 0 10px; padding: 4px 8px; border-radius: 6px; border: 1px solid rgb(var(--a-browser-ink) / 0.25);
 +  background: rgba(0, 0, 0, 0.2); color: inherit; font: inherit; font-size: 13px;
 +}
 +.a-browser-picker-search:focus { outline: 2px solid var(--a-browser-accent); outline-offset: -1px; }
@@ -699,15 +623,15 @@
 +  transition: opacity 0.08s ease-in-out;
 +}
 +.a-browser-picker-emoji[hidden] { display: none; }
-+.a-browser-picker-emoji:hover, .a-browser-picker-svg:hover { background: rgb(var(--a-browser-ink, 255 255 255) / 0.1); }
++.a-browser-picker-emoji:hover, .a-browser-picker-svg:hover { background: rgb(var(--a-browser-ink) / 0.1); }
 +.a-browser-picker-svg img { width: 20px; height: 20px; }
 +/* Destructive menu items (Delete space) are red. */
-+.a-browser-menu-item.a-browser-menu-danger { color: #ff6b6b; }
-+.a-browser-menu-item.a-browser-menu-danger:hover { background: rgba(255, 107, 107, 0.16); }
++.a-browser-menu-item.a-browser-menu-danger { color: var(--ab-danger); }
++.a-browser-menu-item.a-browser-menu-danger:hover { background: var(--ab-danger-soft); }
 +
 +/* ---- Per-space accent: --a-browser-accent is set from the active space (a-browser-sidebar.js applyAccent). ---- */
 +/* Registered as a color so it can animate when you switch spaces. The soft accent follows it. */
-+@property --a-browser-accent { syntax: "<color>"; inherits: true; initial-value: #9d8cff; }
++@property --a-browser-accent { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
 +:root {
 +  --a-browser-accent-soft: color-mix(in srgb, var(--a-browser-accent) 22%, transparent);
 +  transition: --a-browser-accent 0.35s ease;
@@ -724,9 +648,9 @@
 +  background-attachment: fixed;
 +}
 +:root[a-browser-wallpaper] #a-browser-sidebar {
-+  background: var(--a-browser-sidebar-scrim, color-mix(in srgb, var(--a-browser-sidebar-bg) 14%, transparent));
-+  -moz-backdrop-filter: blur(var(--a-browser-wp-blur, 28px)) saturate(1.2);
-+  backdrop-filter: blur(var(--a-browser-wp-blur, 28px)) saturate(1.2);
++  background: var(--a-browser-sidebar-scrim);
++  -moz-backdrop-filter: blur(var(--a-browser-wp-blur)) saturate(1.2);
++  backdrop-filter: blur(var(--a-browser-wp-blur)) saturate(1.2);
 +}
 +
 +
@@ -752,11 +676,11 @@
 +   Layer 1: one tint over the whole window (sidebar, toolbar, gaps) at --a-browser-st-sidebar.
 +   Layer 2: the page card, at --a-browser-st-card, so its TOTAL opacity is the "page opacity" setting. ---- */
 +:root[a-browser-seethrough] {
-+  --a-browser-st-base: #0b0b10;
-+  --a-browser-st-tint: color-mix(in srgb, var(--a-browser-accent) var(--a-browser-st-accentmix, 20%), var(--a-browser-st-base));
++  --a-browser-st-base: var(--ab-void);
++  --a-browser-st-tint: color-mix(in srgb, var(--a-browser-accent) var(--a-browser-st-accentmix), var(--a-browser-st-base));
 +  --a-browser-frame: transparent;
 +  --a-browser-empty-bg: transparent;
-+  background-color: color-mix(in srgb, var(--a-browser-st-tint) calc(var(--a-browser-st-sidebar, 0.35) * 100%), transparent) !important;
++  background-color: color-mix(in srgb, var(--a-browser-st-tint) calc(var(--a-browser-st-sidebar) * 100%), transparent) !important;
 +}
 +:root[a-browser-seethrough] :is(body, #main-window, #browser, #appcontent, #navigator-toolbox, #nav-bar, #sidebar-main, #sidebar-box,
 +    #a-browser-sidebar, #tabbrowser-tabs, #titlebar, #TabsToolbar) {
@@ -766,7 +690,7 @@
 +  backdrop-filter: none;
 +}
 +:root[a-browser-seethrough] #tabbrowser-tabbox {
-+  background-color: color-mix(in srgb, var(--a-browser-st-tint) calc(var(--a-browser-st-card, 0.6) * 100%), transparent) !important;
++  background-color: color-mix(in srgb, var(--a-browser-st-tint) calc(var(--a-browser-st-card) * 100%), transparent) !important;
 +}
 +:root[a-browser-seethrough] #tabbrowser-tabpanels { background: transparent !important; }
 +
@@ -777,54 +701,54 @@
 +.a-browser-side-tab[hibernated]:hover { opacity: 0.85; }
 +#a-browser-tab-tip {
 +  position: fixed; z-index: 2147483000; min-width: 190px; max-width: 280px; padding: 10px 12px; box-sizing: border-box;
-+  border-radius: 12px; color: var(--a-browser-text, #ececf1); font: 12.5px/1.35 system-ui, sans-serif;
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #17171b) 88%, black);
-+  border: 1px solid rgb(var(--a-browser-ink, 255 255 255) / 0.1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
++  border-radius: 12px; color: var(--a-browser-text); font: 12.5px/1.35 system-ui, sans-serif;
++  background: color-mix(in srgb, var(--a-browser-sidebar-bg) 88%, black);
++  border: 1px solid rgb(var(--a-browser-ink) / 0.1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 +  -moz-backdrop-filter: blur(18px); backdrop-filter: blur(18px); pointer-events: none;
 +}
 +#a-browser-tab-tip[hidden] { display: none; }
 +#a-browser-tab-tip .tt-name { font-weight: 600; font-size: 13px; margin-bottom: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-+#a-browser-tab-tip .tt-sub { color: var(--a-browser-muted, rgba(236, 236, 241, 0.56)); margin-top: 3px; }
++#a-browser-tab-tip .tt-sub { color: var(--a-browser-muted); margin-top: 3px; }
 +#a-browser-tab-tip .tt-row { display: flex; justify-content: space-between; gap: 18px; margin-top: 6px; }
-+#a-browser-tab-tip .tt-row b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--a-browser-accent, #9d8cff); }
++#a-browser-tab-tip .tt-row b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--a-browser-accent); }
 +
 +
 +/* ---- Spaces: each has its own look (wallpaper copy / new / see-through) and an entrance (a-browser-sidebar.js) ---- */
 +.a-browser-look { display: flex; flex-direction: column; gap: 8px; }
 +.a-browser-look-label { font-size: 12px; font-weight: 600; opacity: 0.55; margin-top: 4px; }
 +.a-browser-look-preview {
-+  height: 64px; border-radius: 10px; background-size: cover; background-position: center; background-color: rgb(var(--a-browser-ink, 255 255 255) / 0.05);
++  height: 64px; border-radius: 10px; background-size: cover; background-position: center; background-color: rgb(var(--a-browser-ink) / 0.05);
 +  display: flex; align-items: center; justify-content: center; font-size: 12px; opacity: 1;
 +}
 +.a-browser-look-preview[empty] { opacity: 0.55; }
 +.a-browser-look-actions { display: flex; gap: 6px; }
 +.a-browser-look-btn {
 +  appearance: none; border: none; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; cursor: pointer;
-+  background: rgb(var(--a-browser-ink, 255 255 255) / 0.07); color: inherit; flex: 0 0 auto;
++  background: rgb(var(--a-browser-ink) / 0.07); color: inherit; flex: 0 0 auto;
 +}
-+.a-browser-look-btn:hover { background: rgb(var(--a-browser-ink, 255 255 255) / 0.13); }
-+.a-browser-look-btn.primary { background: var(--a-browser-accent-soft, rgba(157, 140, 255, 0.24)); color: color-mix(in srgb, var(--a-browser-accent, #9d8cff) 70%, var(--a-browser-text, #fff)); flex: 1; }
++.a-browser-look-btn:hover { background: rgb(var(--a-browser-ink) / 0.13); }
++.a-browser-look-btn.primary { background: var(--a-browser-accent-soft); color: color-mix(in srgb, var(--a-browser-accent) 70%, var(--a-browser-text)); flex: 1; }
 +.a-browser-look-btn[hidden] { display: none; }
 +.a-browser-look-strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 1px 6px; }
 +.a-browser-look-card {
 +  appearance: none; border: 2px solid transparent; border-radius: 10px; padding: 3px; background: transparent; color: inherit; font: inherit;
 +  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 74px; flex: 0 0 74px; cursor: pointer;
 +}
-+.a-browser-look-card:hover { background: rgb(var(--a-browser-ink, 255 255 255) / 0.08); }
-+.a-browser-look-card[selected] { border-color: var(--a-browser-accent, #9d8cff); }
++.a-browser-look-card:hover { background: rgb(var(--a-browser-ink) / 0.08); }
++.a-browser-look-card[selected] { border-color: var(--a-browser-accent); }
 +.a-browser-look-card[nowall] { opacity: 0.45; cursor: default; }
 +.a-browser-look-thumb {
 +  width: 100%; height: 46px; border-radius: 7px; background-size: cover; background-position: center;
-+  background-color: rgb(var(--a-browser-ink, 255 255 255) / 0.07);
++  background-color: rgb(var(--a-browser-ink) / 0.07);
 +}
 +.a-browser-look-name { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 +.a-browser-look-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 2px; font-size: 14px; }
 +.a-browser-look-switch {
 +  appearance: none; border: none; width: 38px; height: 22px; border-radius: 11px; padding: 0; position: relative; cursor: pointer;
-+  background: rgb(var(--a-browser-ink, 255 255 255) / 0.18); transition: background 0.18s ease;
++  background: rgb(var(--a-browser-ink) / 0.18); transition: background 0.18s ease;
 +}
-+.a-browser-look-switch[aria-checked="true"] { background: var(--a-browser-accent, #9d8cff); }
-+.a-browser-look-knob { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
++.a-browser-look-switch[aria-checked="true"] { background: var(--a-browser-accent); }
++.a-browser-look-knob { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--ab-text); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
 +.a-browser-look-switch[aria-checked="true"] .a-browser-look-knob { transform: translateX(16px); }
 +
 +/* Entering a space: the old wallpaper (veil) sits between the new wallpaper and the UI while it dissolves. */
@@ -836,9 +760,9 @@
 +#a-browser-space-badge {
 +  position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 2147483000; pointer-events: none;
 +  display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 18px;
-+  font-size: 18px; font-weight: 600; color: var(--a-browser-text, #f2f0f6);
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #1b1a22) 62%, transparent);
-+  border: 1px solid color-mix(in srgb, var(--a-browser-accent, #9d8cff) 45%, transparent);
++  font-size: 18px; font-weight: 600; color: var(--a-browser-text);
++  background: color-mix(in srgb, var(--a-browser-sidebar-bg) 62%, transparent);
++  border: 1px solid color-mix(in srgb, var(--a-browser-accent) 45%, transparent);
 +  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
 +  -moz-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
 +}
@@ -849,19 +773,19 @@
 +#a-browser-key-pop {
 +  position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 2147483000; pointer-events: none;
 +  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 20px 11px; border-radius: 18px;
-+  color: var(--a-browser-text, #f2f0f6);
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #1b1a22) 62%, transparent);
-+  border: 1px solid color-mix(in srgb, var(--a-browser-accent, #9d8cff) 45%, transparent);
++  color: var(--a-browser-text);
++  background: color-mix(in srgb, var(--a-browser-sidebar-bg) 62%, transparent);
++  border: 1px solid color-mix(in srgb, var(--a-browser-accent) 45%, transparent);
 +  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
 +  -moz-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
 +}
 +.a-browser-key-pop-keys { display: flex; gap: 6px; }
 +.a-browser-key-chip {
 +  min-width: 34px; padding: 6px 12px; border-radius: 10px; text-align: center;
-+  font-size: 17px; font-weight: 700; line-height: 22px; color: var(--a-browser-text, #f2f0f6);
-+  background: color-mix(in srgb, var(--a-browser-accent, #9d8cff) 26%, transparent);
-+  border: 1px solid color-mix(in srgb, var(--a-browser-accent, #9d8cff) 55%, transparent);
-+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--a-browser-accent, #9d8cff) 30%, rgba(0, 0, 0, 0.35));
++  font-size: 17px; font-weight: 700; line-height: 22px; color: var(--a-browser-text);
++  background: color-mix(in srgb, var(--a-browser-accent) 26%, transparent);
++  border: 1px solid color-mix(in srgb, var(--a-browser-accent) 55%, transparent);
++  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--a-browser-accent) 30%, rgba(0, 0, 0, 0.35));
 +}
 +.a-browser-key-pop-name { font-size: 12.5px; font-weight: 600; opacity: .75; }
 +
@@ -870,9 +794,9 @@
 +#a-browser-notice {
 +  position: fixed; top: 14px; right: 14px; z-index: 2147483000;
 +  display: flex; align-items: center; gap: 10px; max-width: 420px; padding: 10px 14px; border-radius: 14px;
-+  font-size: 13.5px; font-weight: 600; color: var(--a-browser-text, #f2f0f6);
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #1b1a22) 80%, black);
-+  border: 1px solid color-mix(in srgb, var(--a-browser-accent, #9d8cff) 40%, transparent);
++  font-size: 13.5px; font-weight: 600; color: var(--a-browser-text);
++  background: color-mix(in srgb, var(--a-browser-sidebar-bg) 80%, black);
++  border: 1px solid color-mix(in srgb, var(--a-browser-accent) 40%, transparent);
 +  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 +  -moz-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 +  /* 2026-12-02 (Sammy: "can't click this download"): the notice sits over the top-right toolbar buttons (the
@@ -882,24 +806,24 @@
 +#a-browser-notice .a-browser-notice-btn { pointer-events: auto; }
 +#a-browser-notice[leaving], #a-browser-notice[leaving] .a-browser-notice-btn { pointer-events: none; }
 +.a-browser-notice-icon {
-+  flex: 0 0 18px; width: 18px; height: 18px; border-radius: 50%; background: var(--a-browser-accent, #9d8cff); position: relative;
++  flex: 0 0 18px; width: 18px; height: 18px; border-radius: 50%; background: var(--a-browser-accent); position: relative;
 +}
-+.a-browser-notice-icon svg { position: absolute; inset: 0; margin: auto; color: #111; }
++.a-browser-notice-icon svg { position: absolute; inset: 0; margin: auto; color: var(--ab-accent-ink); }
 +.a-browser-notice-icon[css-check]::after {
-+  content: ""; position: absolute; left: 6px; top: 3px; width: 4px; height: 8px; border: solid #111; border-width: 0 2px 2px 0; transform: rotate(45deg);
++  content: ""; position: absolute; left: 6px; top: 3px; width: 4px; height: 8px; border: solid var(--ab-accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg);
 +}
-+.a-browser-notice-key { padding: 1px 7px; border-radius: 6px; background: rgb(var(--a-browser-ink, 255 255 255) / 0.13); font-weight: 600; }
++.a-browser-notice-key { padding: 1px 7px; border-radius: 6px; background: rgb(var(--a-browser-ink) / 0.13); font-weight: 600; }
 +.a-browser-notice-btn {
 +  appearance: none; border: none; border-radius: 8px; padding: 4px 11px; font: inherit; font-size: 13px; cursor: pointer;
-+  background: var(--a-browser-accent-soft, rgba(157, 140, 255, 0.24)); color: color-mix(in srgb, var(--a-browser-accent, #9d8cff) 70%, var(--a-browser-text, #fff));
++  background: var(--a-browser-accent-soft); color: color-mix(in srgb, var(--a-browser-accent) 70%, var(--a-browser-text));
 +}
-+.a-browser-notice-btn:hover { background: color-mix(in srgb, var(--a-browser-accent, #9d8cff) 38%, transparent); }
++.a-browser-notice-btn:hover { background: color-mix(in srgb, var(--a-browser-accent) 38%, transparent); }
 +
 +/* Pinned tabs: a small pin before the title, a touch of the accent. */
-+.a-browser-side-tab[pinned] .a-browser-side-tab-title { color: color-mix(in srgb, var(--a-browser-accent, #9d8cff) 55%, var(--a-browser-text, currentColor)); }
++.a-browser-side-tab[pinned] .a-browser-side-tab-title { color: color-mix(in srgb, var(--a-browser-accent) 55%, var(--a-browser-text)); }
 +.a-browser-side-tab[pinned]::before {
 +  content: ""; width: 9px; height: 9px; margin: 0 0 0 4px; flex: 0 0 9px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
-+  background: var(--a-browser-accent, #9d8cff); opacity: 0.85;
++  background: var(--a-browser-accent); opacity: 0.85;
 +}
 +
 +/* Animated icons (a-browser-icons.mjs): they replace the old mask icons where present. */
@@ -913,7 +837,7 @@
 +:root[a-browser-on-newtab] #urlbar-zoom-button { display: none !important; }
 +
 +/* A Browser: "This site" section in the Trust panel (a-browser-sidebar.js ABrowserSite). */
-+#a-browser-site-section { display: flex; flex-direction: column; gap: 6px; padding: 10px 16px 12px; border-top: 1px solid var(--panel-separator-color, rgba(128,128,128,.25)); }
++#a-browser-site-section { display: flex; flex-direction: column; gap: 6px; padding: 10px 16px 12px; border-top: 1px solid var(--panel-separator-color, var(--ab-line)); }
 +.a-browser-site-head { font-weight: 600; margin-bottom: 2px; }
 +.a-browser-site-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; }
 +.a-browser-site-label { flex: 1; }
@@ -921,8 +845,8 @@
 +.a-browser-site-opt { appearance: none; border: 0; margin: 0; padding: 4px 10px; min-width: 34px; border-radius: 7px; background: transparent; color: inherit; font: inherit; font-size: .92em; cursor: pointer;
 +  transition: background-color 160ms ease, color 160ms ease; }
 +.a-browser-site-opt:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-+.a-browser-site-opt[aria-pressed="true"] { background: var(--a-browser-accent, AccentColor); color: var(--a-browser-accent-text, AccentColorText); }
-+.a-browser-site-opt:focus-visible { outline: 2px solid var(--a-browser-accent, AccentColor); outline-offset: 1px; }
++.a-browser-site-opt[aria-pressed="true"] { background: var(--a-browser-accent); color: var(--a-browser-accent-text); }
++.a-browser-site-opt:focus-visible { outline: 2px solid var(--a-browser-accent); outline-offset: 1px; }
 +.a-browser-site-pct { min-width: 56px; font-variant-numeric: tabular-nums; }
 +
 +
@@ -932,13 +856,13 @@
 +   Slightly lighter than the sidebar = raised above it. Rounded corners only show where the OS allows transparent
 +   popups (Wayland, compositing X11); elsewhere Firefox forces square ones. */
 +:root:not([lwtheme]) :is(menupopup, panel):not(#autoscroller) {
-+  --panel-background-color: color-mix(in srgb, var(--a-browser-sidebar-bg) 92%, white);
++  --panel-background-color: var(--ab-surface-2);
 +  --panel-text-color: var(--a-browser-text);
-+  --panel-border-color: rgb(var(--a-browser-ink, 255 255 255) / 0.09);
-+  --panel-separator-color: rgb(var(--a-browser-ink, 255 255 255) / 0.08);
++  --panel-border-color: rgb(var(--a-browser-ink) / 0.09);
++  --panel-separator-color: rgb(var(--a-browser-ink) / 0.08);
 +  --panel-border-radius: 12px;
 +  --text-color-deemphasized: var(--a-browser-muted);
-+  color-scheme: var(--a-browser-scheme, dark);
++  color-scheme: var(--a-browser-scheme);
 +}
 +:root:not([lwtheme]) menupopup:not(#autoscroller) {
 +  --panel-border-radius: 10px;
@@ -963,13 +887,12 @@
 +@media -moz-pref("a-browser.toolbar.sidebar") {
 +  :root[privatebrowsingmode="temporary"] .private-browsing-indicator-button { display: none !important; }
 +}
++/* Private window: the same black, one step violet, so the window still says "private" without a second accent. */
 +:root[privatebrowsingmode="temporary"]:not([a-browser-wallpaper]) {
-+  --a-browser-sidebar-bg: #1b1424;
-+  --a-browser-accent: #b58cff;
-+  --a-browser-accent-soft: rgba(181, 140, 255, 0.22);
++  --a-browser-sidebar-bg: #120f16;
 +}
 +:root[privatebrowsingmode="temporary"]:not([a-browser-wallpaper]) #a-browser-sidebar {
-+  background-image: linear-gradient(180deg, rgba(128, 0, 215, 0.16), rgba(128, 0, 215, 0.04) 60%, transparent);
++  background-image: linear-gradient(180deg, rgba(139, 120, 190, 0.10), rgba(139, 120, 190, 0.03) 60%, transparent);
 +}
 +
 +/* ---- A Browser: address bar results float over the page (night shift 2026-11-24, Zen's "floating" URL bar) ----
@@ -986,8 +909,8 @@
 +  inset-inline: auto !important;
 +  width: min(640px, calc(100vw - 24px)) !important;
 +  border-radius: 14px;
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #17171b) 92%, white) !important;
-+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.08) !important;
++  background: var(--ab-surface-2) !important;
++  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb(var(--a-browser-ink) / 0.08) !important;
 +  animation: a-browser-results-in 150ms cubic-bezier(0.2, 0, 0, 1);
 +}
 +@media -moz-pref("a-browser.sidebar.right") {
@@ -1017,19 +940,19 @@
 +  max-width: calc(100% - 28px);
 +
 +  padding: 4px 6px 4px 8px;
-+  border: 1px solid rgb(var(--a-browser-ink, 255 255 255) / 0.1);
++  border: 1px solid rgb(var(--a-browser-ink) / 0.1);
 +  border-radius: 12px;
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg) 92%, white);
++  background: var(--ab-surface-2);
 +  color: var(--a-browser-text);
 +  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
-+  color-scheme: var(--a-browser-scheme, dark);
++  color-scheme: var(--a-browser-scheme);
 +  animation: a-browser-find-in 150ms cubic-bezier(0.22, 1, 0.36, 1);
 +}
 +:root:not([lwtheme]) .browserContainer > findbar[hidden] { display: none; }
 +:root:not([lwtheme]) .browserContainer > findbar .findbar-textbox {
 +  border-radius: 8px;
-+  border: 1px solid rgb(var(--a-browser-ink, 255 255 255) / 0.12);
-+  background: rgb(var(--a-browser-ink, 255 255 255) / 0.06);
++  border: 1px solid rgb(var(--a-browser-ink) / 0.12);
++  background: rgb(var(--a-browser-ink) / 0.06);
 +  color: var(--a-browser-text);
 +}
 +:root:not([lwtheme]) .browserContainer > findbar .findbar-textbox:focus {
@@ -1037,7 +960,7 @@
 +  outline-offset: -1px;
 +}
 +:root:not([lwtheme]) .browserContainer > findbar .findbar-textbox[status="notfound"] {
-+  background: rgba(226, 87, 76, 0.18);
++  background: var(--ab-danger-soft);
 +}
 +:root:not([lwtheme]) .browserContainer > findbar checkbox { color: var(--a-browser-muted); }
 +:root:not([lwtheme]) .browserContainer > findbar .findbar-closebutton { border-radius: 8px; }
@@ -1052,10 +975,10 @@
 +:root:not([lwtheme]) .browserContainer > findbar .findbar-match-diacritics { display: none; }
 +:root:not([lwtheme]) .browserContainer > findbar checkbox {
 +  margin: 0 2px; padding: 0 9px; min-height: 26px; border-radius: 7px;
-+  border: 1px solid rgb(var(--a-browser-ink, 255 255 255) / 0.1);
++  border: 1px solid rgb(var(--a-browser-ink) / 0.1);
 +  color: var(--a-browser-muted);
 +}
-+:root:not([lwtheme]) .browserContainer > findbar checkbox:hover { background: rgb(var(--a-browser-ink, 255 255 255) / 0.07); color: var(--a-browser-text); }
++:root:not([lwtheme]) .browserContainer > findbar checkbox:hover { background: rgb(var(--a-browser-ink) / 0.07); color: var(--a-browser-text); }
 +:root:not([lwtheme]) .browserContainer > findbar checkbox[checked] {
 +  background: color-mix(in srgb, var(--a-browser-accent) 26%, transparent);
 +  border-color: color-mix(in srgb, var(--a-browser-accent) 55%, transparent);
@@ -1101,13 +1024,13 @@
 +  /* A fixed circle centered on the button (2026-12-16, Sammy: on Windows the button is not square, so "inset" drew an
 +     off-center oval around the icon). */
 +  content: ""; position: absolute; width: 28px; height: 28px; top: 50%; left: 50%; translate: -50% -50%; border-radius: 50%; pointer-events: none;
-+  background: conic-gradient(var(--a-browser-accent) var(--a-browser-dl-progress, 0%), color-mix(in srgb, var(--a-browser-accent) 18%, transparent) 0);
++  background: conic-gradient(var(--a-browser-accent) var(--a-browser-dl-progress), color-mix(in srgb, var(--a-browser-accent) 18%, transparent) 0);
 +  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
 +  transition: --a-browser-dl-progress 0.3s;
 +}
 +#a-browser-side-downloads[a-browser-dl-unknown]::before { animation: a-browser-tab-spin 1s linear infinite; }
 +#a-browser-side-downloads[a-browser-dl-active] { color: var(--a-browser-accent); }
-+.a-browser-menu-sep { height: 1px; margin: 4px 8px; background: rgb(var(--a-browser-ink, 255 255 255) / 0.08); }
++.a-browser-menu-sep { height: 1px; margin: 4px 8px; background: rgb(var(--a-browser-ink) / 0.08); }
 +/* Empty state: the placeholder's page (a remote browser) painted over the "No tabs open" overlay despite its
 +   z-index, so the overlay was never seen. While A Browser is empty the placeholder page is simply not drawn, and
 +   Back/Forward hide (they would navigate the hidden placeholder back to the closed page). */
@@ -1124,9 +1047,9 @@
 +   buttons (Allow, Save, Install…), checked boxes, focus rings. Follows the wallpaper palette like the rest. ---- */
 +:root:not([lwtheme]), :root:not([lwtheme]) :is(panel, menupopup) {
 +  --color-accent-primary: var(--a-browser-accent);
-+  --color-accent-primary-hover: color-mix(in srgb, white 12%, var(--a-browser-accent));
-+  --color-accent-primary-active: color-mix(in srgb, black 12%, var(--a-browser-accent));
-+  --button-text-color-primary: #15121f;
++  --color-accent-primary-hover: color-mix(in srgb, var(--ab-accent-ink) 12%, var(--a-browser-accent));
++  --color-accent-primary-active: color-mix(in srgb, var(--ab-accent-ink) 22%, var(--a-browser-accent));
++  --button-text-color-primary: var(--ab-accent-ink);
 +  --focus-outline-color: var(--a-browser-accent);
 +}
 +
@@ -1138,11 +1061,11 @@
 +:root[a-browser-sidebar-hidden][a-browser-peek] #a-browser-sidebar {
 +  display: flex !important;
 +  position: fixed !important;
-+  left: 8px; top: var(--a-browser-peek-top, 8px); bottom: 8px; /* Helium kZenModeVTSPadding = 8 */
-+  width: var(--a-browser-peek-w, 260px) !important;
++  left: 8px; top: var(--a-browser-peek-top); bottom: 8px; /* Helium kZenModeVTSPadding = 8 */
++  width: var(--a-browser-peek-w) !important;
 +  z-index: 31;
 +  opacity: 1; /* not !important: an !important value beats the slide's animated opacity */
-+  border: 1px solid rgb(var(--a-browser-ink, 255 255 255) / 0.08) !important;
++  border: 1px solid rgb(var(--a-browser-ink) / 0.08) !important;
 +  border-radius: 12px;
 +  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.3);
 +}
@@ -1157,8 +1080,8 @@
 +   --a-browser-sidebar-bg (see-through mode) still can't leak. The slide in/out is in a-browser-sidebar.js ABrowserPeek.show. */
 +:root[a-browser-sidebar-hidden][a-browser-peek] #a-browser-sidebar#a-browser-sidebar {
 +  background: linear-gradient(180deg, var(--a-browser-tint), transparent 42%),
-+    linear-gradient(var(--a-browser-sidebar-bg, #17171b), var(--a-browser-sidebar-bg, #17171b)),
-+    #141418 !important;
++    linear-gradient(var(--a-browser-sidebar-bg), var(--a-browser-sidebar-bg)),
++    var(--ab-void) !important;
 +}
 +/* Drag to reorder (a-browser-sidebar.js attachDrag): an accent line where the tab will land. */
 +.a-browser-side-tab.a-browser-drop-before { box-shadow: inset 0 2px 0 var(--a-browser-accent); }
@@ -1173,7 +1096,7 @@
 +   Firefox resolved the toolbar's own colors as light: near-black icons and address text on A Browser's dark sidebar
 +   (nearly invisible). The frame now resolves its colors as dark; web pages still follow the OS setting. */
 +:root:not([lwtheme]) :is(#navigator-toolbox, #a-browser-sidebar, #a-browser-empty, #tabbrowser-tabbox > findbar) {
-+  color-scheme: var(--a-browser-scheme, dark);
++  color-scheme: var(--a-browser-scheme);
 +}
 +/* The toolbar's text (and so its icons, fill: currentColor) comes from GTK's light system colors there, which
 +   color-scheme does not flip: on a light desktop only, give the frame A Browser's own text color. */
@@ -1210,7 +1133,7 @@
 +/* Unread count on an Essential (from its open tab's title). */
 +.a-browser-ess-badge {
 +  position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
-+  border-radius: 8px; background: var(--a-browser-accent); color: #15121f;
++  border-radius: 8px; background: var(--a-browser-accent); color: var(--ab-accent-ink);
 +  font-size: 10.5px; font-weight: 700; line-height: 16px; text-align: center; pointer-events: none;
 +  box-shadow: 0 0 0 2px var(--a-browser-sidebar-bg);
 +}
@@ -1293,15 +1216,6 @@
 +:root[a-browser-light] {
 +  --a-browser-ink: 0 0 0;
 +  --a-browser-scheme: light;
-+  --a-browser-frame: #e6e5ec;
-+  --a-browser-sidebar-bg: #efeef4;
-+  --a-browser-panel-bg: #ffffff;
-+  --a-browser-text: #1c1a23;
-+  --a-browser-muted: rgba(28, 26, 35, 0.58);
-+  --a-browser-surface: rgba(0, 0, 0, 0.055);
-+  --a-browser-grid: rgba(0, 0, 0, 0.09);
-+  --a-browser-accent-soft: color-mix(in srgb, var(--a-browser-accent) 20%, transparent);
-+  --a-browser-empty-bg: #f7f6fa;
 +}
 +/* The frame's text and icons (fill: currentColor) follow A Browser's palette in both modes, whatever the desktop's
 +   GTK colors say. */
@@ -1312,25 +1226,25 @@
 +}
 +:root[a-browser-light]:not([lwtheme]) #urlbar-background { background-color: rgba(0, 0, 0, 0.055) !important; }
 +:root[a-browser-light]:not([lwtheme]) #urlbar[open] > #urlbar-background,
-+:root[a-browser-light]:not([lwtheme]) #urlbar[focused] > #urlbar-background { background-color: #ffffff !important; }
++:root[a-browser-light]:not([lwtheme]) #urlbar[focused] > #urlbar-background { background-color: var(--ab-surface-2) !important; }
 +:root[a-browser-light] #tabbrowser-tabbox { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12); }
-+:root[a-browser-light] :is(menupopup, panel):not(#autoscroller) { --panel-background-color: #ffffff; }
-+:root[a-browser-light] .a-browser-ess-badge { color: #ffffff; }
-+:root[a-browser-light] { --button-text-color-primary: #ffffff; }
++:root[a-browser-light] :is(menupopup, panel):not(#autoscroller) { --panel-background-color: var(--ab-surface-2); }
++:root[a-browser-light] .a-browser-ess-badge { color: var(--ab-accent-ink); }
++:root[a-browser-light] { --button-text-color-primary: var(--ab-accent-ink); }
 +:root[a-browser-light] #a-browser-sidebar .a-browser-side-tab[selected] { background: rgba(0, 0, 0, 0.07); }
 +/* Private window: a light violet sidebar instead of the dark one. */
-+:root[a-browser-light][privatebrowsingmode="temporary"]:not([a-browser-wallpaper]) { --a-browser-sidebar-bg: #f1ebfb; }
++:root[a-browser-light][privatebrowsingmode="temporary"]:not([a-browser-wallpaper]) { --a-browser-sidebar-bg: #f4f1f9; }
 +:root[a-browser-light][privatebrowsingmode="temporary"]:not([a-browser-wallpaper]) #a-browser-sidebar {
-+  background-image: linear-gradient(180deg, rgba(128, 0, 215, 0.12), rgba(128, 0, 215, 0.03) 60%, transparent);
++  background-image: linear-gradient(180deg, rgba(139, 120, 190, 0.08), rgba(139, 120, 190, 0.02) 60%, transparent);
 +}
-+:root[a-browser-light] .a-browser-ess-tile { background: color-mix(in srgb, var(--a-browser-ess-color, #8a86a0) 14%, #ffffff); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
++:root[a-browser-light] .a-browser-ess-tile { background: color-mix(in srgb, var(--a-browser-ess-color) 14%, var(--ab-surface-2)); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
 +
 +/* Zoom (2026-11-24): never in the address bar; a pill over the page shows the size when the user zooms (ABrowserZoomPopup). */
 +#urlbar-zoom-button { display: none !important; }
 +#a-browser-zoom-pop {
 +  position: fixed; z-index: 200; display: flex; align-items: center; gap: 10px;
 +  padding: 6px 6px 6px 14px; border-radius: 999px;
-+  background: var(--a-browser-panel-bg, #1c1c22); color: var(--a-browser-text, #f1f1f4);
++  background: var(--a-browser-panel-bg); color: var(--a-browser-text);
 +  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.3); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
 +  opacity: 0; pointer-events: none; transform: translate(-50%, -6px) scale(0.96);
 +  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1341,7 +1255,7 @@
 +  border: 0; border-radius: 999px; padding: 4px 12px; font: inherit; font-weight: 600; color: inherit; cursor: default;
 +  background: color-mix(in srgb, currentColor 10%, transparent);
 +}
-+#a-browser-zoom-pop .a-browser-zoom-reset:hover { background: var(--a-browser-accent-soft, color-mix(in srgb, currentColor 16%, transparent)); }
++#a-browser-zoom-pop .a-browser-zoom-reset:hover { background: var(--a-browser-accent-soft); }
 +#a-browser-zoom-pop .a-browser-zoom-reset[hidden] { display: none; }
 +#a-browser-zoom-pop:not(:has(.a-browser-zoom-reset:not([hidden]))) { padding-right: 14px; }
 +@media (prefers-reduced-motion: reduce) { #a-browser-zoom-pop { transition: opacity 0.1s linear; } }
@@ -1355,8 +1269,8 @@
 +#a-browser-glance .a-browser-glance-card {
 +  position: absolute; left: 7%; right: 4%; top: 4%; bottom: 4%;
 +  display: flex; border-radius: 14px; overflow: hidden;
-+  background: var(--a-browser-panel-bg, #1c1c22);
-+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.08);
++  background: var(--a-browser-panel-bg);
++  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgb(var(--a-browser-ink) / 0.08);
 +  transform-origin: var(--glance-ox, 50%) var(--glance-oy, 50%);
 +}
 +#a-browser-glance .a-browser-glance-browser { flex: 1; min-width: 0; border: 0; }
@@ -1367,12 +1281,12 @@
 +#a-browser-glance .a-browser-glance-btn {
 +  width: 38px; height: 38px; border-radius: 999px; border: 0; padding: 0;
 +  display: grid; place-items: center; cursor: default;
-+  background: var(--a-browser-panel-bg, #1c1c22); color: var(--a-browser-text, #f1f1f4);
-+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.08);
++  background: var(--a-browser-panel-bg); color: var(--a-browser-text);
++  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 0 1px rgb(var(--a-browser-ink) / 0.08);
 +  font: 600 16px/1 system-ui, sans-serif;
 +  transition: transform 0.15s ease, background-color 0.15s ease;
 +}
-+#a-browser-glance .a-browser-glance-btn:hover { background: var(--a-browser-accent-soft, #2b2a36); transform: scale(1.06); }
++#a-browser-glance .a-browser-glance-btn:hover { background: var(--a-browser-accent-soft); transform: scale(1.06); }
 +#a-browser-glance .a-browser-glance-btn:focus-visible { outline: 2px solid var(--a-browser-accent); outline-offset: 2px; }
 +#a-browser-glance .a-browser-glance-btn.close::before { content: "\2715"; }
 +#a-browser-glance .a-browser-glance-btn.expand::before { content: "\2922"; font-size: 18px; }
@@ -1381,32 +1295,32 @@
 +#a-browser-route-card {
 +  position: fixed; z-index: 210; left: 50%; top: 22%; transform: translateX(-50%);
 +  width: min(420px, 90vw); padding: 18px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px;
-+  background: var(--a-browser-panel-bg, #1c1c22); color: var(--a-browser-text, #f1f1f4);
-+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.08);
++  background: var(--a-browser-panel-bg); color: var(--a-browser-text);
++  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb(var(--a-browser-ink) / 0.08);
 +  animation: aBrowserMenuIn 0.2s cubic-bezier(0.2, 0, 0, 1) both;
 +}
 +#a-browser-route-card .a-browser-route-title { font-size: 15px; font-weight: 650; }
 +#a-browser-route-card .a-browser-route-label { font-size: 12px; opacity: 0.65; margin-top: 2px; }
-+#a-browser-route-card .a-browser-route-seg { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: rgb(var(--a-browser-ink, 255 255 255) / 0.06); }
++#a-browser-route-card .a-browser-route-seg { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: rgb(var(--a-browser-ink) / 0.06); }
 +#a-browser-route-card .a-browser-route-seg button {
 +  flex: 1; border: 0; border-radius: 8px; padding: 7px 0; font: inherit; font-size: 13px; color: inherit; background: none;
 +}
-+#a-browser-route-card .a-browser-route-seg button[aria-checked="true"] { background: var(--a-browser-accent); color: #15121f; font-weight: 600; }
++#a-browser-route-card .a-browser-route-seg button[aria-checked="true"] { background: var(--a-browser-accent); color: var(--ab-accent-ink); font-weight: 600; }
 +#a-browser-route-card .a-browser-route-input, #a-browser-route-card .a-browser-route-select {
 +  font: inherit; font-size: 14px; color: inherit; padding: 9px 12px; border-radius: 10px;
-+  border: 1px solid rgb(var(--a-browser-ink, 255 255 255) / 0.12); background: rgb(var(--a-browser-ink, 255 255 255) / 0.05);
++  border: 1px solid rgb(var(--a-browser-ink) / 0.12); background: rgb(var(--a-browser-ink) / 0.05);
 +}
-+#a-browser-route-card .a-browser-route-input[aria-invalid="true"] { border-color: #ff6b6b; }
++#a-browser-route-card .a-browser-route-input[aria-invalid="true"] { border-color: var(--ab-danger); }
 +#a-browser-route-card .a-browser-route-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
-+#a-browser-route-card .a-browser-route-actions button { font: inherit; font-size: 13px; padding: 8px 16px; border-radius: 10px; border: 0; color: inherit; background: rgb(var(--a-browser-ink, 255 255 255) / 0.08); }
-+#a-browser-route-card .a-browser-route-actions .a-browser-route-save { background: var(--a-browser-accent); color: #15121f; font-weight: 600; }
++#a-browser-route-card .a-browser-route-actions button { font: inherit; font-size: 13px; padding: 8px 16px; border-radius: 10px; border: 0; color: inherit; background: rgb(var(--a-browser-ink) / 0.08); }
++#a-browser-route-card .a-browser-route-actions .a-browser-route-save { background: var(--a-browser-accent); color: var(--ab-accent-ink); font-weight: 600; }
 +
 +/* ---- Search mode = a colored pill (2026-11-25, Zen's "Reddit" pill after Tab): when the address bar is searching one
 +   site/engine (bang or keyword + Tab), its chip becomes a pill in the current space's accent color. ---- */
 +#urlbar[searchmode] .searchmode-switcher,
 +#urlbar[searchmode] #urlbar-search-mode-indicator {
 +  background: var(--a-browser-accent) !important;
-+  color: #15121f !important;
++  color: var(--ab-accent-ink) !important;
 +  border-radius: 999px !important;
 +  padding-inline: 6px 10px !important;
 +  font-weight: 650;
@@ -1419,7 +1333,7 @@
 +@media (prefers-reduced-motion: reduce) { #urlbar[searchmode] :is(.searchmode-switcher, #urlbar-search-mode-indicator) { animation: none; } }
 +/* the chip is a <moz-button>: its background lives in its shadow DOM, reachable through ::part(button) */
 +#urlbar[searchmode] .searchmode-switcher::part(button) {
-+  background: var(--a-browser-pill-bg, var(--a-browser-accent)) !important; color: var(--a-browser-pill-fg, #15121f) !important;
++  background: var(--a-browser-pill-bg) !important; color: var(--a-browser-pill-fg) !important;
 +  border-radius: 999px !important; transition: background-color 0.2s ease, color 0.2s ease;
 +}
 +#urlbar[searchmode] .searchmode-switcher { background: transparent !important; padding-inline: 0 !important; }
@@ -1439,7 +1353,7 @@
 +.a-browser-bang-pill {
 +  display: inline-flex; align-items: center; gap: 5px; flex: none; align-self: center;
 +  margin-inline-end: 6px; padding: 2px 10px 2px 6px; border-radius: 999px;
-+  background: var(--a-browser-pill-bg, var(--a-browser-accent)); color: var(--a-browser-pill-fg, #15121f);
++  background: var(--a-browser-pill-bg); color: var(--a-browser-pill-fg);
 +  font-size: 0.92em; font-weight: 650; white-space: nowrap;
 +  transition: background-color 0.2s ease, color 0.2s ease;
 +  animation: aBrowserPillIn 0.18s cubic-bezier(0.2, 0, 0, 1) both;
@@ -1456,7 +1370,7 @@
 +#a-browser-zen-button:hover > .urlbar-icon { opacity: 1; }
 +#a-browser-zen-button[zenned]::after {
 +  content: ""; position: absolute; top: 4px; inset-inline-end: 3px; width: 6px; height: 6px; border-radius: 999px;
-+  background: var(--a-browser-accent); box-shadow: 0 0 0 2px var(--toolbar-field-background-color, #1c1c22);
++  background: var(--a-browser-accent); box-shadow: 0 0 0 2px var(--toolbar-field-background-color, var(--ab-surface-2));
 +}
 +
 +/* Shift + swipe accent line (a-browser-zen.js watchSwipeGestures): grows from the page's middle toward the swipe. */
@@ -1471,8 +1385,8 @@
 +#a-browser-share-card {
 +  position: fixed; z-index: 210; left: 50%; top: 18%; transform: translateX(-50%);
 +  width: min(360px, 90vw); padding: 18px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 14px;
-+  background: var(--a-browser-panel-bg, #1c1c22); color: var(--a-browser-text, #f1f1f4);
-+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.08);
++  background: var(--a-browser-panel-bg); color: var(--a-browser-text);
++  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb(var(--a-browser-ink) / 0.08);
 +  animation: aBrowserMenuIn 0.2s cubic-bezier(0.2, 0, 0, 1) both;
 +}
 +#a-browser-share-card .a-browser-share-head { align-self: stretch; display: flex; flex-direction: column; gap: 4px; }
@@ -1481,10 +1395,10 @@
 +#a-browser-share-card .a-browser-share-actions { align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
 +#a-browser-share-card .a-browser-share-actions button {
 +  font: inherit; font-size: 13px; padding: 9px 14px; border-radius: 10px; border: 0; color: inherit; text-align: start;
-+  background: rgb(var(--a-browser-ink, 255 255 255) / 0.07);
++  background: rgb(var(--a-browser-ink) / 0.07);
 +}
-+#a-browser-share-card .a-browser-share-actions button:hover { background: var(--a-browser-accent-soft, rgb(var(--a-browser-ink, 255 255 255) / 0.12)); }
-+#a-browser-share-card .a-browser-share-actions button:first-child { background: var(--a-browser-accent); color: #15121f; font-weight: 600; }
++#a-browser-share-card .a-browser-share-actions button:hover { background: var(--a-browser-accent-soft); }
++#a-browser-share-card .a-browser-share-actions button:first-child { background: var(--a-browser-accent); color: var(--ab-accent-ink); font-weight: 600; }
 +/* Split view pair: the two rows join into one pill with an accent edge. */
 +.a-browser-side-tab[split-first] { border-bottom-left-radius: 2px !important; border-bottom-right-radius: 2px !important; box-shadow: inset 3px 0 0 var(--a-browser-accent); }
 +.a-browser-side-tab[split-second] { border-top-left-radius: 2px !important; border-top-right-radius: 2px !important; box-shadow: inset 3px 0 0 var(--a-browser-accent); margin-top: -1px; }
@@ -1540,11 +1454,11 @@
 +/* Current space name above the tabs (ABrowserSidebar.renderSpaces), Zen-style. */
 +#a-browser-space-name {
 +  display: flex; align-items: center; gap: 8px; margin: 6px 10px 2px; padding: 0 4px;
-+  font-size: 12px; font-weight: 600; letter-spacing: .01em; color: var(--a-browser-text, currentColor); opacity: .72;
++  font-size: 12px; font-weight: 600; letter-spacing: .01em; color: var(--a-browser-text); opacity: .72;
 +}
 +#a-browser-space-name[hidden] { display: none; }
 +#a-browser-space-name { cursor: pointer; border-radius: 8px; transition: background-color .15s ease; }
-+#a-browser-space-name:hover { background: rgb(var(--a-browser-ink, 255 255 255) / 0.08); }
++#a-browser-space-name:hover { background: rgb(var(--a-browser-ink) / 0.08); }
 +#a-browser-space-name .a-browser-space-name-icon { width: 14px; height: 14px; opacity: .9; }
 +
 +/* Folders (2026-11-26, Sammy: "they were better" + "a branching line that connects to the tabs when expanded"):
@@ -1554,13 +1468,13 @@
 +.a-browser-folder-inner > .a-browser-side-tab { position: relative; overflow: visible !important; }
 +.a-browser-folder-inner > .a-browser-side-tab::before {
 +  content: ""; position: absolute; inset-inline-start: -12px; top: -4px; height: calc(50% + 4px); width: 10px;
-+  border-inline-start: 1.5px solid rgb(var(--a-browser-ink, 255 255 255) / 0.18);
-+  border-bottom: 1.5px solid rgb(var(--a-browser-ink, 255 255 255) / 0.18);
++  border-inline-start: 1.5px solid rgb(var(--a-browser-ink) / 0.18);
++  border-bottom: 1.5px solid rgb(var(--a-browser-ink) / 0.18);
 +  border-end-start-radius: 7px; pointer-events: none;
 +}
 +.a-browser-folder-inner > .a-browser-side-tab:not(:last-child)::after {
 +  content: ""; position: absolute; inset-inline-start: -12px; top: 50%; bottom: -4px;
-+  border-inline-start: 1.5px solid rgb(var(--a-browser-ink, 255 255 255) / 0.18); pointer-events: none;
++  border-inline-start: 1.5px solid rgb(var(--a-browser-ink) / 0.18); pointer-events: none;
 +}
 +.a-browser-folder-inner > .a-browser-side-tab[selected]::before { border-color: color-mix(in srgb, var(--a-browser-accent) 70%, transparent); }
 +:root[a-browser-sidebar-icons] .a-browser-folder-inner > .a-browser-side-tab::before, :root[a-browser-sidebar-icons] .a-browser-folder-inner > .a-browser-side-tab::after { display: none; }
@@ -1570,14 +1484,14 @@
 +:root[a-browser-sidebar-icons] #a-browser-space-name { display: none !important; }
 +:root[a-browser-sidebar-icons] #a-browser-spaces {
 +  margin: 8px 6px 6px !important; padding: 8px 0 !important;
-+  border-block: 1px solid rgb(var(--a-browser-ink, 255 255 255) / 0.1);
++  border-block: 1px solid rgb(var(--a-browser-ink) / 0.1);
 +}
 +:root[a-browser-sidebar-icons] #a-browser-spaces .a-browser-space { width: 28px; height: 28px; margin-inline: auto; }
 +:root[a-browser-sidebar-icons] #a-browser-sidebar .a-browser-side-tab {
 +  width: 32px; height: 32px; min-height: 32px !important; margin: 1px auto !important; border-radius: 9px !important;
 +  background: transparent;
 +}
-+:root[a-browser-sidebar-icons] #a-browser-sidebar .a-browser-side-tab:hover { background: rgb(var(--a-browser-ink, 255 255 255) / 0.1); }
++:root[a-browser-sidebar-icons] #a-browser-sidebar .a-browser-side-tab:hover { background: rgb(var(--a-browser-ink) / 0.1); }
 +:root[a-browser-sidebar-icons] #a-browser-sidebar .a-browser-side-tab[selected] {
 +  background: color-mix(in srgb, var(--a-browser-accent) 24%, transparent) !important; box-shadow: none !important;
 +}
@@ -1585,14 +1499,14 @@
 +:root[a-browser-sidebar-icons] .a-browser-folder { width: 32px; margin: 1px auto; }
 +:root[a-browser-sidebar-icons] .a-browser-folder-inner { margin-inline-start: 0 !important; padding-inline-start: 0 !important; border: none !important; }
 +:root[a-browser-sidebar-icons] .a-browser-folder-head { width: 32px; height: 32px; border-radius: 9px; }
-+:root[a-browser-sidebar-icons] #a-browser-sidebar-bottom { border-top: 1px solid rgb(var(--a-browser-ink, 255 255 255) / 0.1); padding-top: 8px !important; margin-inline: 6px; }
++:root[a-browser-sidebar-icons] #a-browser-sidebar-bottom { border-top: 1px solid rgb(var(--a-browser-ink) / 0.1); padding-top: 8px !important; margin-inline: 6px; }
 +
 +/* Split view, Zen-style (2026-11-25, Sammy: "the split view is weird"): no per-panel URL footer, even 6px gaps, rounded
 +   panels, the active one outlined in the accent and the others slightly dimmed so you always see where you are. */
 +#tabbrowser-tabpanels[splitview] split-view-footer { display: none !important; }
 +#tabbrowser-tabpanels[splitview] .split-view-panel > .browserContainer {
 +  border-radius: 10px !important; overflow: hidden; outline: none !important;
-+  box-shadow: 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.08) !important;
++  box-shadow: 0 0 0 1px rgb(var(--a-browser-ink) / 0.08) !important;
 +  transition: box-shadow .18s ease, filter .18s ease;
 +}
 +#tabbrowser-tabpanels[splitview] .split-view-panel.deck-selected > .browserContainer {
@@ -1629,7 +1543,7 @@
 +  background: transparent !important; border-radius: 8px !important; opacity: 0.78; transition: background-color .15s ease, opacity .15s ease;
 +}
 +:root[a-browser-sidebar-toolbar] #nav-bar :is(#back-button, #forward-button, #reload-button, #stop-button, #sidebar-button):not([disabled]):hover > .toolbarbutton-icon {
-+  background: rgb(var(--a-browser-ink, 255 255 255) / 0.1) !important; opacity: 1;
++  background: rgb(var(--a-browser-ink) / 0.1) !important; opacity: 1;
 +}
 +:root[a-browser-sidebar-toolbar] #nav-bar #sidebar-button[checked] > .toolbarbutton-icon { background: transparent !important; }
 +/* Pinned extension buttons (Proton VPN, ...) show in the top row next to Reload: pinning is the point of pinning
@@ -1640,21 +1554,21 @@
 +:root[a-browser-sidebar-toolbar] #nav-bar #PanelUI-button {
 +  position: fixed !important; top: auto !important; right: auto !important; bottom: 10px; z-index: 4;
 +}
-+:root[a-browser-sidebar-toolbar] #nav-bar #PanelUI-button { left: calc(var(--a-browser-sidebar-left, 0px) + var(--a-browser-sidebar-width, 260px) - 42px); }
++:root[a-browser-sidebar-toolbar] #nav-bar #PanelUI-button { left: calc(var(--a-browser-sidebar-left) + var(--a-browser-sidebar-width) - 42px); }
 +:root[a-browser-sidebar-toolbar] #nav-bar :is(#unified-extensions-button, #PanelUI-button) > .toolbarbutton-icon,
 +:root[a-browser-sidebar-toolbar] #nav-bar #PanelUI-menu-button > .toolbarbutton-badge-stack {
 +  border-radius: 8px !important; opacity: 0.78; padding: 7px !important; width: 30px !important; height: 30px !important;
 +}
 +:root[a-browser-sidebar-toolbar] #a-browser-sidebar-bottom { justify-content: flex-start !important; gap: 2px !important; padding-inline-end: 84px !important; }
 +:root[a-browser-sidebar-toolbar] #a-browser-sidebar-bottom toolbarbutton { border-radius: 8px !important; opacity: 0.78; transition: background-color .15s ease, opacity .15s ease; }
-+:root[a-browser-sidebar-toolbar] #a-browser-sidebar-bottom toolbarbutton:hover { background: rgb(var(--a-browser-ink, 255 255 255) / 0.1) !important; opacity: 1; }
++:root[a-browser-sidebar-toolbar] #a-browser-sidebar-bottom toolbarbutton:hover { background: rgb(var(--a-browser-ink) / 0.1) !important; opacity: 1; }
 +
 +/* The address bar: a soft pill. */
 +:root[a-browser-sidebar-toolbar] #urlbar:not([focused], [open]) > #urlbar-background {
 +  border: none !important; outline: none !important; box-shadow: none !important; border-radius: 12px !important;
-+  background: rgb(var(--a-browser-ink, 255 255 255) / 0.07) !important; transition: background-color .15s ease;
++  background: rgb(var(--a-browser-ink) / 0.07) !important; transition: background-color .15s ease;
 +}
-+:root[a-browser-sidebar-toolbar] #urlbar:not([focused], [open]):hover > #urlbar-background { background: rgb(var(--a-browser-ink, 255 255 255) / 0.11) !important; }
++:root[a-browser-sidebar-toolbar] #urlbar:not([focused], [open]):hover > #urlbar-background { background: rgb(var(--a-browser-ink) / 0.11) !important; }
 +:root[a-browser-sidebar-toolbar] #urlbar[focused] > #urlbar-background {
 +  border-radius: 12px !important; border: none !important;
 +  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--a-browser-accent) 75%, transparent), 0 8px 24px rgba(0,0,0,.25) !important;
@@ -1671,11 +1585,11 @@
 +:root[a-browser-sidebar-toolbar] #nav-bar #urlbar-container { margin: 0 !important; }
 +:root[a-browser-sidebar-toolbar] #nav-bar #sidebar-button > .toolbarbutton-icon,
 +:root[a-browser-sidebar-toolbar] #nav-bar #sidebar-button:is([checked], [open], :active) > .toolbarbutton-icon { background-color: transparent !important; }
-+:root[a-browser-sidebar-toolbar] #nav-bar #sidebar-button:hover > .toolbarbutton-icon { background-color: rgb(var(--a-browser-ink, 255 255 255) / 0.1) !important; }
++:root[a-browser-sidebar-toolbar] #nav-bar #sidebar-button:hover > .toolbarbutton-icon { background-color: rgb(var(--a-browser-ink) / 0.1) !important; }
 +:root[a-browser-sidebar-toolbar] #a-browser-sidebar-bottom > * { flex: none !important; margin: 0 !important; }
 +:root[a-browser-sidebar-toolbar] #a-browser-sidebar-bottom toolbarbutton { padding: 7px !important; }
 +:root[a-browser-sidebar-toolbar] #nav-bar #sidebar-button > .toolbarbutton-badge-stack { background-color: transparent !important; border-radius: 8px !important; opacity: .78; }
-+:root[a-browser-sidebar-toolbar] #nav-bar #sidebar-button:hover > .toolbarbutton-badge-stack { background-color: rgb(var(--a-browser-ink, 255 255 255) / 0.1) !important; opacity: 1; }
++:root[a-browser-sidebar-toolbar] #nav-bar #sidebar-button:hover > .toolbarbutton-badge-stack { background-color: rgb(var(--a-browser-ink) / 0.1) !important; opacity: 1; }
 +:root[a-browser-sidebar-toolbar] #a-browser-sidebar-bottom > spacer { display: none !important; }
 +/* Find bar follows the accent too. */
 +:root:not([lwtheme]) .browserContainer > findbar .findbar-textbox:focus { outline: 1.5px solid var(--a-browser-accent) !important; outline-offset: 0 !important; border-color: transparent !important; }
@@ -1713,7 +1627,7 @@
 +   one segment each (icon + start of the title), thin dividers between them; the active segment is lit. */
 +.a-browser-split-row {
 +  display: flex; align-items: stretch; gap: 0; margin: 2px 0; padding: 3px; border-radius: 12px;
-+  background: rgb(var(--a-browser-ink, 255 255 255) / 0.07);
++  background: rgb(var(--a-browser-ink) / 0.07);
 +}
 +.a-browser-split-row > .a-browser-side-tab {
 +  flex: 1 1 0 !important; min-width: 0 !important; margin: 0 !important; border-radius: 9px !important;
@@ -1722,7 +1636,7 @@
 +.a-browser-split-row > .a-browser-side-tab + .a-browser-side-tab { position: relative; }
 +.a-browser-split-row > .a-browser-side-tab + .a-browser-side-tab::before {
 +  content: ""; position: absolute; inset-inline-start: 0; top: 25%; bottom: 25%;
-+  border-inline-start: 1px solid rgb(var(--a-browser-ink, 255 255 255) / 0.16);
++  border-inline-start: 1px solid rgb(var(--a-browser-ink) / 0.16);
 +}
 +.a-browser-split-row > .a-browser-side-tab:is([selected], :hover) + .a-browser-side-tab::before,
 +.a-browser-split-row > .a-browser-side-tab:is([selected], :hover)::before { border-color: transparent; }
@@ -1757,13 +1671,13 @@
 +  border-radius: 8px !important; border: none !important; background: transparent !important; box-shadow: none !important;
 +  opacity: .55; transition: opacity .15s ease, background-color .15s ease;
 +}
-+#a-browser-sidebar-bottom > #a-browser-spaces .a-browser-space:hover { opacity: .9; background: rgb(var(--a-browser-ink, 255 255 255) / 0.08) !important; }
-+#a-browser-sidebar-bottom > #a-browser-spaces .a-browser-space.active { opacity: 1; background: rgb(var(--a-browser-ink, 255 255 255) / 0.12) !important; }
++#a-browser-sidebar-bottom > #a-browser-spaces .a-browser-space:hover { opacity: .9; background: rgb(var(--a-browser-ink) / 0.08) !important; }
++#a-browser-sidebar-bottom > #a-browser-spaces .a-browser-space.active { opacity: 1; background: rgb(var(--a-browser-ink) / 0.12) !important; }
 +#a-browser-sidebar-bottom > #a-browser-spaces .a-browser-space-add { width: 28px; height: 28px; margin: 0 !important; opacity: .55; border-radius: 8px; }
-+#a-browser-sidebar-bottom > #a-browser-spaces .a-browser-space-add:hover { opacity: 1; background: rgb(var(--a-browser-ink, 255 255 255) / 0.08); }
++#a-browser-sidebar-bottom > #a-browser-spaces .a-browser-space-add:hover { opacity: 1; background: rgb(var(--a-browser-ink) / 0.08); }
 +/* Firefox's menu button: invisible, parked on the Settings button so "More..." opens its menu right there. */
 +:root[a-browser-sidebar-toolbar] #nav-bar #PanelUI-button {
-+  left: calc(var(--a-browser-sidebar-left, 0px) + 10px) !important; bottom: 10px !important;
++  left: calc(var(--a-browser-sidebar-left) + 10px) !important; bottom: 10px !important;
 +  opacity: 0 !important; pointer-events: none !important;
 +}
 +/* icons-only: the bottom stacks (settings, then the current space) */
@@ -1797,7 +1711,7 @@
 +:root[a-browser-sidebar-toolbar] #urlbar #identity-box { opacity: 1 !important; }
 +/* Bottom bar: Settings left, spaces centered, the menu (Zen's second icon) right. */
 +:root[a-browser-sidebar-toolbar] #nav-bar #PanelUI-button {
-+  left: calc(var(--a-browser-sidebar-left, 0px) + var(--a-browser-sidebar-width, 260px) - 44px) !important; bottom: 10px !important;
++  left: calc(var(--a-browser-sidebar-left) + var(--a-browser-sidebar-width) - 44px) !important; bottom: 10px !important;
 +  opacity: 1 !important; pointer-events: auto !important;
 +}
 +:root[a-browser-sidebar-toolbar] #a-browser-sidebar-bottom::after { width: 34px !important; }
@@ -1834,8 +1748,8 @@
 +  background-position: center !important; background-attachment: fixed !important; border: none !important;
 +}
 +:root[a-browser-wallpaper]:not([a-browser-sidebar-toolbar]) #navigator-toolbox > * {
-+  background: var(--a-browser-sidebar-scrim, color-mix(in srgb, var(--a-browser-sidebar-bg) 14%, transparent)) !important;
-+  -moz-backdrop-filter: blur(var(--a-browser-wp-blur, 28px)) saturate(1.2); backdrop-filter: blur(var(--a-browser-wp-blur, 28px)) saturate(1.2);
++  background: var(--a-browser-sidebar-scrim) !important;
++  -moz-backdrop-filter: blur(var(--a-browser-wp-blur)) saturate(1.2); backdrop-filter: blur(var(--a-browser-wp-blur)) saturate(1.2);
 +}
 +:root:not([a-browser-sidebar-toolbar]) #nav-bar { padding-block: 2px !important; min-height: 0 !important; }
 +:root:not([a-browser-sidebar-toolbar]) #nav-bar :is(toolbarbutton, #urlbar-container) { margin-block: 0 !important; }
@@ -1846,13 +1760,13 @@
 +#a-browser-keyviz {
 +  position: fixed; z-index: 2147483000; left: 50%; bottom: 28px; transform: translateX(-50%);
 +  display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 14px; pointer-events: none;
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #15121f) 88%, transparent); color: var(--a-browser-text, #fff);
++  background: color-mix(in srgb, var(--a-browser-sidebar-bg) 88%, transparent); color: var(--a-browser-text);
 +  -moz-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
-+  box-shadow: 0 12px 36px rgba(0,0,0,.4), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / .1);
++  box-shadow: 0 12px 36px rgba(0,0,0,.4), 0 0 0 1px rgb(var(--a-browser-ink) / .1);
 +  font: 600 14px system-ui, sans-serif; transition: opacity .25s ease, transform .25s ease;
 +}
 +#a-browser-keyviz[leaving] { opacity: 0; transform: translateX(-50%) translateY(6px); }
-+#a-browser-keyviz kbd { font: inherit; padding: 4px 9px; border-radius: 8px; background: rgb(var(--a-browser-ink, 255 255 255) / .1);
++#a-browser-keyviz kbd { font: inherit; padding: 4px 9px; border-radius: 8px; background: rgb(var(--a-browser-ink) / .1);
 +  box-shadow: inset 0 -2px 0 rgb(0 0 0 / .25); }
 +#a-browser-keyviz span { margin-inline-start: 6px; font-weight: 500; opacity: .8; }
 +
@@ -1903,10 +1817,10 @@
 +   sidebar is on the right), under the same tint as the docked one, instead of a flat dark color. Still fully opaque, so
 +   the page under it never shows through. */
 +:root[a-browser-wallpaper]:not([a-browser-seethrough])[a-browser-sidebar-hidden][a-browser-peek] #a-browser-sidebar#a-browser-sidebar {
-+  background: var(--a-browser-sidebar-scrim, linear-gradient(color-mix(in srgb, var(--a-browser-sidebar-bg) 40%, transparent), color-mix(in srgb, var(--a-browser-sidebar-bg) 40%, transparent))),
++  background: var(--a-browser-sidebar-scrim),
 +    linear-gradient(color-mix(in srgb, var(--a-browser-sidebar-bg) 30%, transparent), color-mix(in srgb, var(--a-browser-sidebar-bg) 30%, transparent)),
-+    var(--a-browser-wallpaper) var(--a-browser-peek-bgpos, center) / var(--a-browser-peek-bgsize, cover) no-repeat scroll,
-+    #141418 !important;
++    var(--a-browser-wallpaper) var(--a-browser-peek-bgpos) / var(--a-browser-peek-bgsize) no-repeat scroll,
++    var(--ab-void) !important;
 +}
 +
 +/* Sidebar on the right: its glass uses the tint measured on the wallpaper's RIGHT strip. */
@@ -1924,7 +1838,7 @@
 +   wallpaper glass with the accent, the text under it. See-through: no wallpaper, the window shows through instead. */
 +:root[a-browser-empty] #a-browser-empty { gap: 12px; }
 +:root[a-browser-wallpaper]:not([a-browser-seethrough]) #a-browser-empty {
-+  background: var(--a-browser-wallpaper) center / cover fixed, var(--a-browser-empty-bg, #17171b) !important;
++  background: var(--a-browser-wallpaper) center / cover fixed, var(--a-browser-empty-bg) !important;
 +}
 +#a-browser-empty .a-browser-empty-mark {
 +  width: 150px; height: 150px; margin-bottom: 16px; opacity: 1;
@@ -1937,7 +1851,7 @@
 +  filter: saturate(1.8) brightness(1.5);
 +}
 +#a-browser-empty .a-browser-empty-title { font-size: 26px; font-weight: 300; letter-spacing: .01em; }
-+:root:is([a-browser-wallpaper], [a-browser-seethrough]) #a-browser-empty { color: #fff; }
++:root:is([a-browser-wallpaper], [a-browser-seethrough]) #a-browser-empty { color: var(--ab-text); }
 +:root:is([a-browser-wallpaper], [a-browser-seethrough]) #a-browser-empty .a-browser-empty-title { text-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 4px 24px rgba(0, 0, 0, .25); }
 +#a-browser-empty .a-browser-dl-btn { margin-top: 6px; padding: 8px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; border: 1px solid rgba(255, 255, 255, .2);
 +  background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05)); color: inherit;
@@ -1952,8 +1866,8 @@
 +
 +/* See-through colors (2026-11-26): the glass is tinted with the DESKTOP wallpaper's colors (ABrowserTheme.applyDesktop sets
 +   --a-browser-sidebar-bg / --a-browser-accent from it), dark or a white frost in light mode, instead of a fixed near-black. */
-+:root[a-browser-seethrough] { --a-browser-st-base: var(--a-browser-sidebar-bg, #0b0b10); }
-+:root[a-browser-seethrough][a-browser-light] { --a-browser-st-base: var(--a-browser-sidebar-bg, #f4f3f8); }
++:root[a-browser-seethrough] { --a-browser-st-base: var(--a-browser-sidebar-bg); }
++:root[a-browser-seethrough][a-browser-light] { --a-browser-st-base: var(--a-browser-sidebar-bg); }
 +
 +/* ≡ in the floating sidebar's bottom row (a-browser-sidebar.js #a-browser-side-menu): only in the peek, where the real menu
 +   button stays up in the top bar. Same size and look as the other bottom buttons. */
@@ -1981,27 +1895,27 @@
 +#a-browser-side-sounds > .toolbarbutton-text { display: none; }
 +#sidebar-button[checked] > .toolbarbutton-icon { background-color: currentColor !important; } /* never shown "pressed": it is a sound button now */
 +.a-browser-sound-panel { position: fixed; z-index: 1000; width: 260px; padding: 6px; border-radius: 14px; display: flex; flex-direction: column; gap: 2px;
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #17171b) 88%, black); color: var(--a-browser-text, #f2f0f6);
++  background: color-mix(in srgb, var(--a-browser-sidebar-bg) 88%, black); color: var(--a-browser-text);
 +  border: 1px solid rgb(255 255 255 / .1); box-shadow: 0 18px 50px rgb(0 0 0 / .5); font: menu; font-size: 13.5px; }
 +.a-browser-sound-row { all: unset; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; cursor: default; }
-+.a-browser-sound-row:hover, .a-browser-sound-row:focus-visible { background: var(--a-browser-accent-soft, rgb(255 255 255 / .08)); }
++.a-browser-sound-row:hover, .a-browser-sound-row:focus-visible { background: var(--a-browser-accent-soft); }
 +.a-browser-sound-label { flex: 1; display: flex; flex-direction: column; gap: 1px; }
 +.a-browser-sound-ic { width: 16px; height: 16px; flex: none; background-color: currentColor; mask: center / 16px no-repeat; opacity: .9; }
 +.a-browser-sound-ic-keys { mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%2220%22%20height%3D%2212%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M6%2010h.01M10%2010h.01M14%2010h.01M18%2010h.01M7%2014h10%22/%3E%3C/svg%3E"); }
 +.a-browser-sound-ic-music { mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%2018V5l12-2v13%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2218%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2216%22%20r%3D%223%22/%3E%3C/svg%3E"); }
 +.a-browser-sound-ic-volume { mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M11%205%206%209H3v6h3l5%204z%22/%3E%3Cpath%20d%3D%22M15.5%208.5a5%205%200%200%201%200%207%22/%3E%3Cpath%20d%3D%22M18.5%205.5a9%209%200%200%201%200%2013%22/%3E%3C/svg%3E"); }
 +.a-browser-sound-switch { position: relative; width: 32px; height: 18px; border-radius: 9px; background: rgb(255 255 255 / .18); flex: none; transition: background-color .2s; }
-+.a-browser-sound-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff;
++.a-browser-sound-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--ab-text);
 +  transition: transform .22s cubic-bezier(.3,1.4,.5,1); }
-+.a-browser-sound-row[aria-checked="true"] .a-browser-sound-switch { background: var(--a-browser-accent, #9d8cff); }
++.a-browser-sound-row[aria-checked="true"] .a-browser-sound-switch { background: var(--a-browser-accent); }
 +.a-browser-sound-row[aria-checked="true"] .a-browser-sound-switch::after { transform: translateX(14px); }
 +.a-browser-sound-now { display: flex; align-items: center; gap: 8px; padding: 2px 10px 6px 36px; font-size: 12px; opacity: .75; }
 +.a-browser-sound-now[hidden] { display: none; }
 +.a-browser-sound-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 +.a-browser-sound-skip { all: unset; width: 22px; height: 22px; border-radius: 6px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m5%204%2010%208-10%208z%22/%3E%3Cpath%20d%3D%22M19%205v14%22/%3E%3C/svg%3E") center / 13px no-repeat; cursor: default; }
-+.a-browser-sound-skip:hover { opacity: 1; background-color: var(--a-browser-accent, #fff); }
++.a-browser-sound-skip:hover { opacity: 1; background-color: var(--a-browser-accent); }
 +.a-browser-sound-vol { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-top: 1px solid rgb(255 255 255 / .08); margin-top: 2px; }
-+.a-browser-sound-vol input { flex: 1; accent-color: var(--a-browser-accent, #9d8cff); }
++.a-browser-sound-vol input { flex: 1; accent-color: var(--a-browser-accent); }
 +.a-browser-sound-more { all: unset; padding: 8px 10px; border-radius: 9px; font-size: 12.5px; opacity: .8; cursor: default; }
 +.a-browser-sound-more:hover { opacity: 1; background: rgb(255 255 255 / .06); }
 +#a-browser-side-sounds { display: none !important; } /* removed from browser-box.inc.xhtml; hidden until the next build */
@@ -2014,7 +1928,7 @@
 +#sidebar-button[a-browser-pulso] > .a-browser-pulso { margin: 4px; }
 +.a-browser-sound-svg { flex: none; opacity: .9; }
 +.a-browser-sound-skip.pulso { mask: none; background: none; display: grid; place-items: center; color: inherit; }
-+.a-browser-sound-skip.pulso:hover { color: var(--a-browser-accent, #fff); background: none; }
++.a-browser-sound-skip.pulso:hover { color: var(--a-browser-accent); background: none; }
 +
 +/* floating notes while music plays (a-browser-music.js notesTick): just above the bottom icons, never under the pointer */
 +#a-browser-sidebar { position: relative; }
@@ -2036,13 +1950,13 @@
 +  display: flex; align-items: center; justify-content: center; cursor: grab; }
 +#a-browser-split-layer > .a-browser-split-grip::before { content: ""; width: 30px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.38);
 +  box-shadow: 0 0 0 1px rgba(0,0,0,.18); transition: width .15s ease, background-color .15s ease, height .15s ease; }
-+#a-browser-split-layer > .a-browser-split-grip[selected]::before { background: color-mix(in srgb, var(--a-browser-accent, #7aa2f7) 75%, white); }
++#a-browser-split-layer > .a-browser-split-grip[selected]::before { background: var(--ab-accent); }
 +#a-browser-split-layer > .a-browser-split-grip:hover::before,
-+#a-browser-split-layer > .a-browser-split-grip.dragging::before { width: 40px; height: 5px; background: var(--a-browser-accent, #7aa2f7); }
++#a-browser-split-layer > .a-browser-split-grip.dragging::before { width: 40px; height: 5px; background: var(--a-browser-accent); }
 +#a-browser-split-layer > .a-browser-split-grip.dragging { cursor: grabbing; }
 +/* Dragging a pane over the sidebar: it shows it will take the tab back. */
-+#a-browser-sidebar[a-browser-split-out] { outline: 2px dashed var(--a-browser-accent, #7aa2f7); outline-offset: -6px; border-radius: 12px;
-+  background-color: color-mix(in srgb, var(--a-browser-accent, #7aa2f7) 10%, transparent) !important; }
++#a-browser-sidebar[a-browser-split-out] { outline: 2px dashed var(--a-browser-accent); outline-offset: -6px; border-radius: 12px;
++  background-color: color-mix(in srgb, var(--a-browser-accent) 10%, transparent) !important; }
 +
 +/* ---- Tab Islands (2026-11-27 redesign): a colored frame with a color bar down its side, not a folder ---- */
 +.a-browser-folder.a-browser-island { position: relative; margin: 4px 0 !important; padding: 2px 0 2px 10px; border-radius: 10px;
@@ -2066,10 +1980,10 @@
 +.a-browser-island > .a-browser-folder-head { height: 30px !important; padding: 0 8px 0 4px !important; gap: 8px; background: transparent !important;
 +  transition: height .24s cubic-bezier(.22, 1, .36, 1), padding .24s cubic-bezier(.22, 1, .36, 1), opacity .16s ease; }
 +.a-browser-island > .a-browser-folder-head > :is(.a-browser-folder-icon, .a-browser-folder-name) { display: none !important; }
-+.a-browser-island > .a-browser-folder-head > .a-browser-folder-count { display: block !important; flex: 1; font-size: 12px; color: color-mix(in srgb, var(--island) 55%, var(--a-browser-text, #fff)); }
++.a-browser-island > .a-browser-folder-head > .a-browser-folder-count { display: block !important; flex: 1; font-size: 12px; color: color-mix(in srgb, var(--island) 55%, var(--a-browser-text)); }
 +.a-browser-island-faces { align-items: center; }
-+.a-browser-island-faces > img { width: 16px; height: 16px; border-radius: 4px; background: var(--a-browser-surface, #222);
-+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--island) 14%, var(--a-browser-bg, #18181b)); }
++.a-browser-island-faces > img { width: 16px; height: 16px; border-radius: 4px; background: var(--a-browser-surface);
++  box-shadow: 0 0 0 2px color-mix(in srgb, var(--island) 14%, var(--a-browser-bg)); }
 +.a-browser-island-faces { gap: 4px; }
 +.a-browser-island.collapsed { padding-block: 0; background: color-mix(in srgb, var(--island) 14%, transparent); }
 +/* Icons-only sidebar: just the frame and bar. */
@@ -2080,7 +1994,7 @@
 +.a-browser-island-swatch { all: unset; width: 18px; height: 18px; border-radius: 6px; background: var(--c); cursor: pointer;
 +  box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); transition: transform .12s ease; }
 +.a-browser-island-swatch:hover { transform: scale(1.15); }
-+.a-browser-island-swatch.selected { box-shadow: 0 0 0 2px var(--a-browser-bg, #18181b), 0 0 0 4px var(--c); }
++.a-browser-island-swatch.selected { box-shadow: 0 0 0 2px var(--a-browser-bg), 0 0 0 4px var(--c); }
 +/* Sidebar on the right: the island bar sits on the outer (right) edge, mirrored. */
 +@media -moz-pref("a-browser.sidebar.right") {
 +  .a-browser-folder.a-browser-island { padding: 2px 10px 2px 0; }
@@ -2100,7 +2014,7 @@
 +:root[a-browser-sidebar-icons] .a-browser-island-faces > img + img { display: none; }
 +:root[a-browser-sidebar-icons] .a-browser-island.collapsed { padding-bottom: 9px !important; }
 +/* Light theme: site icons on a light chip, not a dark one. */
-+:root[a-browser-light] .a-browser-island-faces > img { background: #fff; box-shadow: 0 0 0 2px color-mix(in srgb, var(--island) 18%, #fff); }
++:root[a-browser-light] .a-browser-island-faces > img { background: var(--ab-surface-2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--island) 18%, var(--ab-surface-2)); }
 +:root[a-browser-sidebar-icons] #a-browser-sidebar .a-browser-island .a-browser-folder-inner { padding: 0 !important; margin: 0 !important; align-items: center; }
 +:root[a-browser-sidebar-icons] #a-browser-sidebar .a-browser-island .a-browser-side-tab { margin: 1px auto !important; }
 +:root[a-browser-sidebar-icons] #a-browser-sidebar .a-browser-island .a-browser-side-tab[selected] { background: color-mix(in srgb, var(--island) 30%, transparent) !important; }
@@ -2132,7 +2046,7 @@
 +/* A download flying into the Downloads button (ABrowserSidebar.flyToDownloads). */
 +.a-browser-dl-fly { position: fixed; z-index: 2147483647; width: 56px; height: 56px; pointer-events: none;
 +  display: grid; place-items: center; border-radius: 14px;
-+  background: color-mix(in srgb, var(--a-browser-surface, #2a2a33) 85%, transparent);
++  background: color-mix(in srgb, var(--a-browser-surface) 85%, transparent);
 +  box-shadow: 0 10px 28px rgb(0 0 0 / .35), 0 0 0 1px rgb(255 255 255 / .08) inset; will-change: transform, opacity; }
 +.a-browser-dl-fly > img { width: 36px; height: 36px; }
 +
@@ -2157,7 +2071,7 @@
 +}
 +@media -moz-pref("a-browser.sidebar.right") {
 +  /* the menu button is fixed-positioned at the bottom row's right end: mirrored to the left end with the row */
-+  :root[a-browser-sidebar-toolbar] #nav-bar #PanelUI-button { left: calc(var(--a-browser-sidebar-left, 0px) + 10px) !important; }
++  :root[a-browser-sidebar-toolbar] #nav-bar #PanelUI-button { left: calc(var(--a-browser-sidebar-left) + 10px) !important; }
 +}
 +
 +/* Extensions button inside the address bar, next to the Zen lotus (a-browser-zen.js placeExt). Same size as the lotus. */
@@ -2234,12 +2148,12 @@
 +   Idle: a small pill (favicon + address). Wide while used: the address bar has focus or results, the pointer is on it,
 +   or for ~2 s after a tab switch / navigation (a-browser-island-awake, set in a-browser-drag.js). left + width animate together. */
 +:root[a-browser-island] {
-+  --a-browser-island-w: min(300px, calc(var(--a-browser-island-pw, 100vw) - 24px));
++  --a-browser-island-w: min(300px, calc(var(--a-browser-island-pw) - 24px));
 +  --a-browser-island-pad: 6px;
 +}
 +:root[a-browser-island]:is([a-browser-island-awake], [a-browser-island-peek], :has(#navigator-toolbox:hover, #urlbar[focused], #urlbar:focus-within, #urlbar[open])) {
 +  /* Never wider than the page area it floats over (2026-12-15, hunter C: at 700 px it ran off the window). */
-+  --a-browser-island-w: min(640px, calc(var(--a-browser-island-pw, 100vw) - 24px));
++  --a-browser-island-w: min(640px, calc(var(--a-browser-island-pw) - 24px));
 +}
 +:root[a-browser-island] #navigator-toolbox {
 +  position: fixed !important;
@@ -2249,7 +2163,7 @@
 +     width still animates. */
 +  /* Centered by left (NOT a translateX: the results dropdown is anchored and ignores transforms, 2026-12-15). Only the
 +     hide uses a transform (translateY), and the dropdown can't be open while the pill is hidden. */
-+  left: calc(var(--a-browser-island-cx, 50vw) - var(--a-browser-island-w) / 2);
++  left: calc(var(--a-browser-island-cx) - var(--a-browser-island-w) / 2);
 +  width: var(--a-browser-island-w);
 +  will-change: left, width, transform, opacity;
 +  z-index: 20;
@@ -2265,15 +2179,15 @@
 +#a-browser-island-edge { display: none; }
 +:root[a-browser-island] #a-browser-island-edge {
 +  /* Wider + taller trigger (2026-12-14): the old 380 x 8 px strip was easy to miss, so the pill seemed slow to come back. */
-+  display: block; position: fixed; top: 0; left: calc(var(--a-browser-island-cx, 50vw) - 360px); width: 720px; height: 14px; z-index: 19;
++  display: block; position: fixed; top: 0; left: calc(var(--a-browser-island-cx) - 360px); width: 720px; height: 14px; z-index: 19;
 +}
 +:root[a-browser-island] #nav-bar {
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #17171b) 82%, transparent) !important;
++  background: color-mix(in srgb, var(--a-browser-sidebar-bg) 82%, transparent) !important;
 +  -moz-window-dragging: no-drag;
 +  backdrop-filter: blur(24px) saturate(1.4);
 +  border: none !important;
 +  border-radius: 999px !important;
-+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.38), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.1) !important;
++  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.38), 0 0 0 1px rgb(var(--a-browser-ink) / 0.1) !important;
 +  padding: var(--a-browser-island-pad) !important;
 +  min-height: 0 !important;
 +  --urlbar-container-min-width: 0px;
@@ -2289,7 +2203,7 @@
 +:root[a-browser-island]:not([a-browser-island-awake]):not(:has(#navigator-toolbox:hover, #urlbar[focused], #urlbar:focus-within, #urlbar[open])) #nav-bar-customization-target > :not(#urlbar-container) { display: none !important; }
 +:root[a-browser-island] #urlbar > .urlbar-background {
 +  border: none !important; outline: none !important; box-shadow: none !important; border-radius: 999px !important;
-+  background: rgb(var(--a-browser-ink, 255 255 255) / 0.08) !important; /* soft field, like the sidebar's address bar */
++  background: rgb(var(--a-browser-ink) / 0.08) !important; /* soft field, like the sidebar's address bar */
 +}
 +:root[a-browser-island] #urlbar { --urlbar-min-height: 34px; }
 +:root[a-browser-island] #urlbar[focused] > .urlbar-background {
@@ -2315,8 +2229,8 @@
 +  width: anchor-size(--a-browser-pill width) !important;
 +  margin-top: 8px !important;
 +  border-radius: 18px;
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #17171b) 94%, white) !important;
-+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.08) !important;
++  background: var(--ab-surface-2) !important;
++  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgb(var(--a-browser-ink) / 0.08) !important;
 +  animation: a-browser-results-in 150ms cubic-bezier(0.2, 0, 0, 1);
 +}
 +@media (prefers-reduced-motion: reduce) { :root[a-browser-island] #navigator-toolbox { transition: none; } }
@@ -2327,7 +2241,7 @@
 +   raises specificity above those older, more specific wallpaper rules. */
 +:root[a-browser-island][a-browser-island][a-browser-island][a-browser-island][a-browser-island] #navigator-toolbox { border-radius: 999px; }
 +:root[a-browser-island][a-browser-island][a-browser-island][a-browser-island][a-browser-island][a-browser-seethrough] #nav-bar {
-+  background-color: color-mix(in srgb, var(--a-browser-sidebar-bg, #17171b) 34%, transparent) !important;
++  background-color: color-mix(in srgb, var(--a-browser-sidebar-bg) 34%, transparent) !important;
 +  background-image: none !important;
 +  -moz-backdrop-filter: blur(18px) saturate(1.3) !important; backdrop-filter: blur(18px) saturate(1.3) !important;
 +}
@@ -2336,21 +2250,21 @@
 +/* ---- Spaces follow the wallpaper (2026-12-01, Sammy): no fixed purple/blue. The name header's icon wears the accent too,
 +   and the colour picker has an "Auto" swatch (a rainbow: it takes the wallpaper's colours). ---- */
 +#a-browser-space-name .a-browser-space-name-icon { color: var(--a-browser-accent); opacity: 1; }
-+.a-browser-swatch-auto { background: conic-gradient(from 200deg, #f7a27a, #f7e27a, #7af7b2, #7aa2f7, #b07af7, #f77ab8, #f7a27a) !important; }
++.a-browser-swatch-auto { background: conic-gradient(from 200deg, #f7a27a, #f7e27a, #7af7b2, var(--ab-accent), #b07af7, #f77ab8, #f7a27a) !important; }
 +
 +/* ---- A Browser Downloads as a popup (2026-12-02): the sidebar's own Downloads view, under the toolbar button, when the
 +   sidebar is hidden or collapsed (a-browser-sidebar.js ABrowserSidebar.downloadsPopup). Same classes as the sidebar view. ---- */
 +#a-browser-downloads-popup {
-+  --panel-background: color-mix(in srgb, var(--a-browser-sidebar-bg, #1b1a22) 90%, black);
-+  --panel-color: var(--a-browser-text, #f2f0f6);
-+  --panel-border-color: color-mix(in srgb, var(--a-browser-accent, #9d8cff) 35%, transparent);
++  --panel-background: color-mix(in srgb, var(--a-browser-sidebar-bg) 90%, black);
++  --panel-color: var(--a-browser-text);
++  --panel-border-color: color-mix(in srgb, var(--a-browser-accent) 35%, transparent);
 +  --panel-border-radius: 16px;
 +  --panel-padding: 0;
 +}
 +#a-browser-downloads-popup-view {
 +  box-sizing: border-box; width: 380px; max-height: min(560px, 72vh);
 +  display: flex; flex-direction: column; gap: 8px; padding: 12px;
-+  color: var(--a-browser-text, #f2f0f6); font-size: 13px;
++  color: var(--a-browser-text); font-size: 13px;
 +}
 +#a-browser-downloads-popup-view .a-browser-view-list { max-height: 260px; }
 +
@@ -2370,24 +2284,24 @@
 +  list-style-image: none !important; background-color: currentColor; mask: var(--a-browser-winbar-icon) center / 12px no-repeat;
 +}
 +.a-browser-winbar-button > .toolbarbutton-text { display: none; }
-+.a-browser-winbar-button:hover { background-color: rgb(var(--a-browser-ink, 255 255 255) / 0.12); opacity: 1; }
++.a-browser-winbar-button:hover { background-color: rgb(var(--a-browser-ink) / 0.12); opacity: 1; }
 +.a-browser-winbar-close:hover { background-color: #c42b1c; color: white; }
 +.a-browser-winbar-min { --a-browser-winbar-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M1.5 6h9'/%3E%3C/svg%3E"); }
 +.a-browser-winbar-max { --a-browser-winbar-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.2'%3E%3Crect x='1.5' y='1.5' width='9' height='9' rx='1'/%3E%3C/svg%3E"); }
 +.a-browser-winbar-close { --a-browser-winbar-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M2 2l8 8M10 2l-8 8'/%3E%3C/svg%3E"); }
 +
 +/* ---- 2026-12-14 night: menu updates section, update dot, "A Browser has been updated" card, Island buttons ---- */
-+.a-browser-menu-item.a-browser-menu-accent { color: var(--a-browser-accent, #8b7dfb); font-weight: 600; }
-+.a-browser-menu-item.a-browser-menu-accent .a-browser-menu-icon { background-color: var(--a-browser-accent, #8b7dfb); }
++.a-browser-menu-item.a-browser-menu-accent { color: var(--a-browser-accent); font-weight: 600; }
++.a-browser-menu-item.a-browser-menu-accent .a-browser-menu-icon { background-color: var(--a-browser-accent); }
 +/* Firefox's update dot was its fixed blue: now the theme's accent, ringed with the bar color so it reads on any wallpaper. */
 +#PanelUI-menu-button[badge-status] .toolbarbutton-badge {
-+  background-color: var(--a-browser-accent, #8b7dfb) !important; box-shadow: 0 0 0 2px var(--a-browser-sidebar-bg, #17171b) !important;
++  background-color: var(--a-browser-accent) !important; box-shadow: 0 0 0 2px var(--a-browser-sidebar-bg) !important;
 +  min-width: 8px !important; min-height: 8px !important; border-radius: 99px !important;
 +}
 +#a-browser-side-menu { position: relative; }
 +#a-browser-side-menu[a-browser-update]::after {
 +  content: ""; position: absolute; top: 4px; inset-inline-end: 4px; width: 8px; height: 8px; border-radius: 99px;
-+  background: var(--a-browser-accent, #8b7dfb); box-shadow: 0 0 0 2px var(--a-browser-sidebar-bg, #17171b);
++  background: var(--a-browser-accent); box-shadow: 0 0 0 2px var(--a-browser-sidebar-bg);
 +}
 +/* Firefox's own Settings entry in its full menu: A Browser's settings are about:a-browser (A Browser's ≡ menu has them). */
 +#appMenu-settings-button { display: none !important; }
@@ -2401,20 +2315,20 @@
 +.a-browser-whatsnew.closing { animation: a-browser-wn-fade 200ms ease reverse both; }
 +.a-browser-whatsnew-card {
 +  width: min(460px, calc(100vw - 48px)); max-height: calc(100vh - 80px); overflow: auto; padding: 28px 28px 22px;
-+  border-radius: 20px; color: var(--a-browser-text, #eee);
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #17171b) 92%, white);
-+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.08);
++  border-radius: 20px; color: var(--a-browser-text);
++  background: var(--ab-surface-2);
++  box-shadow: 0 30px 80px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(var(--a-browser-ink) / 0.08);
 +  animation: a-browser-wn-rise 320ms cubic-bezier(0.2, 0, 0, 1) both;
 +}
 +.a-browser-whatsnew.closing .a-browser-whatsnew-card { animation: a-browser-wn-rise 200ms ease reverse both; }
 +.a-browser-whatsnew-mark {
-+  width: 44px; height: 44px; margin-bottom: 14px; background-color: var(--a-browser-accent, #8b7dfb);
++  width: 44px; height: 44px; margin-bottom: 14px; background-color: var(--a-browser-accent);
 +  mask: url("chrome://branding/content/a-browser-mark.svg") center / contain no-repeat;
 +}
 +.a-browser-whatsnew-title { font-size: 20px; font-weight: 700; }
-+.a-browser-whatsnew-sub { margin-top: 4px; font-size: 13px; color: var(--a-browser-muted, #aaa); }
++.a-browser-whatsnew-sub { margin-top: 4px; font-size: 13px; color: var(--a-browser-muted); }
 +.a-browser-whatsnew-list { margin: 16px 0 20px; padding-inline-start: 18px; display: grid; gap: 8px; font-size: 13.5px; line-height: 1.45; }
-+.a-browser-whatsnew-list li::marker { color: var(--a-browser-accent, #8b7dfb); }
++.a-browser-whatsnew-list li::marker { color: var(--a-browser-accent); }
 +.a-browser-whatsnew-ok { width: 100%; justify-content: center; }
 +@keyframes a-browser-wn-fade { from { opacity: 0; } }
 +@keyframes a-browser-wn-rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
@@ -2440,16 +2354,16 @@
 +  padding-top: 14vh; background: rgb(0 0 0 / 0.28); animation: a-browser-wn-fade 140ms ease both; }
 +.a-browser-cmd.closing { animation: a-browser-wn-fade 140ms ease reverse both; }
 +.a-browser-cmd-card { width: min(620px, calc(100vw - 48px)); border-radius: 16px; overflow: hidden;
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #17171b) 94%, white); color: var(--a-browser-text, #eee);
-+  box-shadow: 0 28px 80px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.09);
++  background: var(--ab-surface-2); color: var(--a-browser-text);
++  box-shadow: 0 28px 80px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(var(--a-browser-ink) / 0.09);
 +  animation: a-browser-cmd-in 200ms cubic-bezier(0.2, 0, 0, 1) both; }
 +.a-browser-cmd-input { width: 100%; box-sizing: border-box; border: 0; outline: 0; background: transparent; color: inherit;
-+  font: inherit; font-size: 17px; padding: 16px 18px; border-bottom: 1px solid rgb(var(--a-browser-ink, 255 255 255) / 0.08); }
++  font: inherit; font-size: 17px; padding: 16px 18px; border-bottom: 1px solid rgb(var(--a-browser-ink) / 0.08); }
 +.a-browser-cmd-list { display: grid; padding: 6px; max-height: min(420px, 60vh); overflow-y: auto; }
 +.a-browser-cmd-row { all: unset; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; cursor: default; min-width: 0; }
-+.a-browser-cmd-row.sel { background: color-mix(in srgb, var(--a-browser-accent, #8b7dfb) 22%, transparent); }
-+.a-browser-cmd-kind { flex: none; width: 52px; font-size: 11px; color: var(--a-browser-muted, #aaa); }
-+.a-browser-cmd-row.sel .a-browser-cmd-kind { color: var(--a-browser-accent, #8b7dfb); }
++.a-browser-cmd-row.sel { background: color-mix(in srgb, var(--a-browser-accent) 22%, transparent); }
++.a-browser-cmd-kind { flex: none; width: 52px; font-size: 11px; color: var(--a-browser-muted); }
++.a-browser-cmd-row.sel .a-browser-cmd-kind { color: var(--a-browser-accent); }
 +.a-browser-cmd-label { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 +@keyframes a-browser-cmd-in { from { opacity: 0; transform: translateY(-8px) scale(0.985); } }
 +@media (prefers-reduced-motion: reduce) { .a-browser-cmd, .a-browser-cmd-card { animation: none !important; } }
@@ -2459,18 +2373,18 @@
 +  background: rgb(0 0 0 / 0.22); animation: a-browser-wn-fade 220ms ease both; }
 +.a-browser-updated.closing { animation: a-browser-wn-fade 300ms ease reverse both; }
 +.a-browser-updated-card { display: grid; justify-items: center; gap: 6px; padding: 28px 40px 24px; border-radius: 22px;
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #17171b) 94%, white); color: var(--a-browser-text, #eee);
++  background: var(--ab-surface-2); color: var(--a-browser-text);
 +  box-shadow: 0 30px 90px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.08);
 +  animation: a-browser-updated-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 +.a-browser-updated-check svg { display: block; }
-+.a-browser-updated-check circle { stroke: #3ccf74; stroke-width: 3; stroke-dasharray: 145; stroke-dashoffset: 145;
++.a-browser-updated-check circle { stroke: var(--ab-accent); stroke-width: 3; stroke-dasharray: 145; stroke-dashoffset: 145;
 +  animation: a-browser-updated-draw 600ms 150ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
-+.a-browser-updated-check path { stroke: #3ccf74; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round;
++.a-browser-updated-check path { stroke: var(--ab-accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round;
 +  stroke-dasharray: 40; stroke-dashoffset: 40; animation: a-browser-updated-draw 380ms 650ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
 +.a-browser-updated-check { width: 56px; height: 56px; margin-bottom: 8px; animation: a-browser-updated-glow 900ms 900ms ease-out both; border-radius: 50%; }
 +.a-browser-updated-title { font-size: 19px; font-weight: 650; animation: a-browser-updated-rise 420ms 450ms ease-out both; }
-+.a-browser-updated-sub { font-size: 13px; color: var(--a-browser-muted, #aaa); animation: a-browser-updated-rise 420ms 560ms ease-out both; }
-+.a-browser-updated-made { font-size: 11.5px; color: var(--a-browser-muted, #aaa); opacity: .8; margin-top: 2px; animation: a-browser-updated-rise 420ms 700ms ease-out both; }
++.a-browser-updated-sub { font-size: 13px; color: var(--a-browser-muted); animation: a-browser-updated-rise 420ms 560ms ease-out both; }
++.a-browser-updated-made { font-size: 11.5px; color: var(--a-browser-muted); opacity: .8; margin-top: 2px; animation: a-browser-updated-rise 420ms 700ms ease-out both; }
 +@keyframes a-browser-updated-draw { to { stroke-dashoffset: 0; } }
 +@keyframes a-browser-updated-pop { from { opacity: 0; transform: scale(0.86); } }
 +@keyframes a-browser-updated-rise { from { opacity: 0; transform: translateY(6px); } }
@@ -2480,23 +2394,23 @@
 +/* ---- Archived tabs view: when to archive (2026-12-15) ---- */
 +.a-browser-archive-when { display: flex; gap: 6px; padding: 4px 10px 10px; }
 +.a-browser-archive-when > button { all: unset; flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-align: center; padding: 6px 2px; border-radius: 9px; font-size: 12px;
-+  background: rgb(var(--a-browser-ink, 255 255 255) / 0.06); color: var(--a-browser-text, #eee); }
-+.a-browser-archive-when > button.on { background: color-mix(in srgb, var(--a-browser-accent, #8b7dfb) 40%, transparent); }
-+.a-browser-archive-when > button:hover:not(.on) { background: rgb(var(--a-browser-ink, 255 255 255) / 0.1); }
++  background: rgb(var(--a-browser-ink) / 0.06); color: var(--a-browser-text); }
++.a-browser-archive-when > button.on { background: color-mix(in srgb, var(--a-browser-accent) 40%, transparent); }
++.a-browser-archive-when > button:hover:not(.on) { background: rgb(var(--a-browser-ink) / 0.1); }
 +
 +/* ---- A Browser's CSS editor (2026-12-15) ---- */
 +.a-browser-css-head { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
 +.a-browser-css-title { flex: 1; font-weight: 650; font-size: 14px; }
-+.a-browser-css-switch { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--a-browser-muted, #aaa); }
-+.a-browser-css-switch > input { accent-color: var(--a-browser-accent, #8b7dfb); }
-+.a-browser-css-close { all: unset; font-size: 20px; padding: 0 6px; color: var(--a-browser-muted, #aaa); }
++.a-browser-css-switch { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--a-browser-muted); }
++.a-browser-css-switch > input { accent-color: var(--a-browser-accent); }
++.a-browser-css-close { all: unset; font-size: 20px; padding: 0 6px; color: var(--a-browser-muted); }
 +.a-browser-css-area { flex: 1; resize: none; border: 0; outline: 0; padding: 12px 16px; background: rgb(0 0 0 / 0.22); color: inherit;
 +  font: 13px/1.55 ui-monospace, "JetBrains Mono", monospace; tab-size: 2; }
 +
 +/* ---- A Browser: floating address bar (0.4.1b, a-browser-drag.js ABrowserFloat; pref a-browser.urlbar.float) ----
 +   The bar is lifted into the top layer and centered over the page, a little above the middle (like Spotlight / Zen).
 +   Its slot keeps its height so the sidebar doesn't move; the page dims behind it; the results drop straight under it. */
-+:root[a-browser-float] #urlbar-container { min-height: var(--a-browser-float-slot, 32px); }
++:root[a-browser-float] #urlbar-container { min-height: var(--a-browser-float-slot); }
 +:root[a-browser-float] #urlbar:popover-open {
 +  position: fixed !important;
 +  inset: auto !important;
@@ -2520,8 +2434,8 @@
 +:root[a-browser-float] #urlbar:popover-open > .urlbar-input-container { padding-inline: 14px !important; }
 +:root[a-browser-float] #urlbar:popover-open > .urlbar-background {
 +  border-radius: 16px !important;
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #17171b) 94%, white) !important;
-+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.1) !important;
++  background: var(--ab-surface-2) !important;
++  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgb(var(--a-browser-ink) / 0.1) !important;
 +  outline: none !important;
 +}
 +:root[a-browser-float][a-browser-float] .urlbarView:popover-open {
@@ -2534,8 +2448,8 @@
 +  margin-top: 10px !important;
 +  border-radius: 16px;
 +  max-height: calc(100vh - var(--a-browser-float-y) - 90px) !important;
-+  background: color-mix(in srgb, var(--a-browser-sidebar-bg, #17171b) 94%, white) !important;
-+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.08) !important;
++  background: var(--ab-surface-2) !important;
++  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgb(var(--a-browser-ink) / 0.08) !important;
 +  animation: a-browser-results-in 160ms cubic-bezier(0.2, 0, 0, 1);
 +}
 +#a-browser-float-scrim { display: none; }
@@ -2580,8 +2494,8 @@
 +#statuspanel:not([hidden]) { padding: 2em 8px 8px !important; }
 +#statuspanel > #statuspanel-label {
 +  margin: 0 !important; padding: 4px 10px !important; border: none !important; border-radius: 8px !important;
-+  font-size: 12px; color: var(--a-browser-text, #f1f1f4) !important; background-color: var(--a-browser-panel-bg, #1c1c22) !important;
-+  box-shadow: 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.1), 0 4px 14px rgb(0 0 0 / 0.28);
++  font-size: 12px; color: var(--a-browser-text) !important; background-color: var(--a-browser-panel-bg) !important;
++  box-shadow: 0 0 0 1px rgb(var(--a-browser-ink) / 0.1), 0 4px 14px rgb(0 0 0 / 0.28);
 +}
 +
 +/* ---- Dragging tabs + tiling motion (ABrowserTabDrag, ABrowserRowMotion, ABrowserSplit, 2026-12-20) ---- */
@@ -2592,8 +2506,8 @@
 +#a-browser-split-layer > .a-browser-row-float { position: fixed; display: flex; margin: 0 !important; box-sizing: border-box; overflow: hidden;
 +  min-width: 0; transition: none; z-index: 5; }
 +.a-browser-row-float > .a-browser-side-tab-title { flex: 1 1 0; min-width: 0; }
-+#a-browser-split-layer > .a-browser-row-lift { left: 0; top: 0; will-change: transform; transform-origin: 14% 50%; background: color-mix(in srgb, var(--a-browser-accent, #9d8cff) 22%, var(--a-browser-panel-bg, #24222a)) !important;
-+  color: var(--a-browser-text, #f1f1f4) !important; box-shadow: 0 10px 28px rgb(0 0 0 / 0.34), 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.1); transition: opacity 0.16s ease; }
++#a-browser-split-layer > .a-browser-row-lift { left: 0; top: 0; will-change: transform; transform-origin: 14% 50%; background: color-mix(in srgb, var(--a-browser-accent) 22%, var(--a-browser-panel-bg)) !important;
++  color: var(--a-browser-text) !important; box-shadow: 0 10px 28px rgb(0 0 0 / 0.34), 0 0 0 1px rgb(var(--a-browser-ink) / 0.1); transition: opacity 0.16s ease; }
 +/* Resting on a tab or folder: it opens up to take the tab in. */
 +.a-browser-side-tab, .a-browser-folder-head, .a-browser-split-row { transition-property: height, opacity, margin, box-shadow, background-color, scale; transition-duration: 0.18s; }
 +.a-browser-drop-into { background: color-mix(in srgb, var(--a-browser-accent) 26%, transparent) !important; box-shadow: inset 0 0 0 2px var(--a-browser-accent) !important; }
@@ -2604,26 +2518,26 @@
 +.a-browser-tile { position: fixed; box-sizing: border-box; overflow: hidden; border-radius: 10px; z-index: 2; contain: strict; }
 +.a-browser-tile > canvas { position: absolute; left: 0; top: 0; }
 +.a-browser-tile-old { z-index: 1; }
-+.a-browser-tile-new { background: var(--a-browser-panel-bg, #24222a); box-shadow: inset 0 0 0 2px var(--a-browser-accent); display: flex; align-items: center; justify-content: center;  }
-+:root[a-browser-seethrough] .a-browser-tile-new, :root[a-browser-seethrough] .a-browser-tile-pick { background: color-mix(in srgb, var(--a-browser-panel-bg, #24222a) 62%, transparent); }
++.a-browser-tile-new { background: var(--a-browser-panel-bg); box-shadow: inset 0 0 0 2px var(--a-browser-accent); display: flex; align-items: center; justify-content: center;  }
++:root[a-browser-seethrough] .a-browser-tile-new, :root[a-browser-seethrough] .a-browser-tile-pick { background: color-mix(in srgb, var(--a-browser-panel-bg) 62%, transparent); }
 +.a-browser-tile-new::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--a-browser-accent); pointer-events: none; }
 +.a-browser-tile-id { position: relative; z-index: 1; display: flex; align-items: center; gap: 9px; max-width: 80%; padding: 9px 14px; border-radius: 12px;
-+  background: color-mix(in srgb, var(--a-browser-panel-bg, #1c1c22) 92%, transparent); color: var(--a-browser-text, #f1f1f4); font: menu; font-size: 13px; box-shadow: 0 6px 22px rgb(0 0 0 / 0.28); }
++  background: color-mix(in srgb, var(--a-browser-panel-bg) 92%, transparent); color: var(--a-browser-text); font: menu; font-size: 13px; box-shadow: 0 6px 22px rgb(0 0 0 / 0.28); }
 +.a-browser-tile-id > img { width: 18px; height: 18px; flex: none; }
 +.a-browser-tile-id > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 +/* Picker */
-+.a-browser-tile-pick { pointer-events: auto; background: var(--a-browser-panel-bg, #24222a); color: var(--a-browser-text, #f1f1f4); display: flex; align-items: center; justify-content: center; padding: 16px;
-+  box-shadow: inset 0 0 0 1px rgb(var(--a-browser-ink, 255 255 255) / 0.1);  }
++.a-browser-tile-pick { pointer-events: auto; background: var(--a-browser-panel-bg); color: var(--a-browser-text); display: flex; align-items: center; justify-content: center; padding: 16px;
++  box-shadow: inset 0 0 0 1px rgb(var(--a-browser-ink) / 0.1);  }
 +.a-browser-pick { width: min(400px, 100%); max-height: min(460px, 100%); display: flex; flex-direction: column; gap: 10px; font: menu; font-size: 13px; }
 +.a-browser-pick-top { display: flex; align-items: center; gap: 8px; }
 +.a-browser-pick-input { flex: 1; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 12px; border: none; border-radius: 10px; font: inherit; font-size: 14px; color: inherit;
-+  background: rgb(var(--a-browser-ink, 255 255 255) / 0.08); outline: none; }
++  background: rgb(var(--a-browser-ink) / 0.08); outline: none; }
 +.a-browser-pick-input:focus { box-shadow: 0 0 0 2px var(--a-browser-accent); }
 +.a-browser-pick-sides { display: flex; gap: 2px; }
 +.a-browser-pick-side { appearance: none; width: 30px; height: 30px; padding: 0; border: none; border-radius: 8px; background: transparent; display: flex; align-items: center; justify-content: center; opacity: 0.55; }
-+.a-browser-pick-side:hover { opacity: 1; background: rgb(var(--a-browser-ink, 255 255 255) / 0.08); }
++.a-browser-pick-side:hover { opacity: 1; background: rgb(var(--a-browser-ink) / 0.08); }
 +.a-browser-pick-side[selected] { opacity: 1; background: var(--a-browser-accent-soft); }
-+.a-browser-pick-side > i { width: 16px; height: 13px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 3px; color: var(--a-browser-text, #f1f1f4); background: linear-gradient(currentColor, currentColor) no-repeat; }
++.a-browser-pick-side > i { width: 16px; height: 13px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 3px; color: var(--a-browser-text); background: linear-gradient(currentColor, currentColor) no-repeat; }
 +.a-browser-pick-side[data-side="left"] > i { background-size: 45% 100%; background-position: left; }
 +.a-browser-pick-side[data-side="right"] > i { background-size: 45% 100%; background-position: right; }
 +.a-browser-pick-side[data-side="top"] > i { background-size: 100% 48%; background-position: top; }
@@ -2655,7 +2569,7 @@
 +  background: rgb(0 0 0 / 0.16); }
 +.a-browser-places.on { opacity: 1; }
 +.a-browser-place { position: absolute; width: 52px; height: 52px; margin: -26px; display: flex; align-items: center; justify-content: center; border-radius: 16px;
-+  background: color-mix(in srgb, var(--a-browser-panel-bg, #1c1c22) 94%, transparent); color: var(--a-browser-text, #f1f1f4); box-shadow: 0 6px 20px rgb(0 0 0 / 0.3), 0 0 0 1.5px color-mix(in srgb, var(--a-browser-text, #f1f1f4) 45%, transparent);
++  background: color-mix(in srgb, var(--a-browser-panel-bg) 94%, transparent); color: var(--a-browser-text); box-shadow: 0 6px 20px rgb(0 0 0 / 0.3), 0 0 0 1.5px color-mix(in srgb, var(--a-browser-text) 45%, transparent);
 +  transition: scale 0.18s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.14s ease; }
 +.a-browser-place > svg { width: 24px; height: 24px; }
 +.a-browser-place[data-side="left"] { left: 11%; top: 50%; }
@@ -2670,22 +2584,22 @@
 +.a-browser-places[side="right"] > .a-browser-place[data-side="right"],
 +.a-browser-places[side="top"] > .a-browser-place[data-side="top"],
 +.a-browser-places[side="bottom"] > .a-browser-place[data-side="bottom"]
-+ { opacity: 1; scale: 1.18; background: var(--a-browser-accent, #7aa2f7); color: var(--a-browser-on-accent, #16161a); }
++ { opacity: 1; scale: 1.18; background: var(--a-browser-accent); color: var(--a-browser-on-accent); }
 +.a-browser-place-zone { position: absolute; box-sizing: border-box; border-radius: 10px; opacity: 0; inset: 0 50% 0 0; transition: opacity 0.12s ease;
-+  background: color-mix(in srgb, var(--a-browser-accent, #7aa2f7) 46%, transparent); border: 3px solid var(--a-browser-accent, #7aa2f7); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), inset 0 0 0 1px rgb(0 0 0 / 0.2); }
++  background: color-mix(in srgb, var(--a-browser-accent) 46%, transparent); border: 3px solid var(--a-browser-accent); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), inset 0 0 0 1px rgb(0 0 0 / 0.2); }
 +.a-browser-places[side] > .a-browser-place-zone { opacity: 1; }
 +.a-browser-places[side="right"] > .a-browser-place-zone { inset: 0 0 0 50%; }
 +.a-browser-places[side="top"] > .a-browser-place-zone { inset: 0 0 50% 0; }
 +.a-browser-places[side="bottom"] > .a-browser-place-zone { inset: 50% 0 0 0; }
 +#a-browser-split-layer > .a-browser-grip-chip { position: fixed; left: 0; top: 0; max-width: 240px; will-change: transform; }
-+.a-browser-tile-lit { background: color-mix(in srgb, var(--a-browser-accent, #7aa2f7) 46%, var(--a-browser-panel-bg, #24222a)); box-shadow: inset 0 0 0 3px var(--a-browser-accent, #7aa2f7); }
++.a-browser-tile-lit { background: color-mix(in srgb, var(--a-browser-accent) 46%, var(--a-browser-panel-bg)); box-shadow: inset 0 0 0 3px var(--a-browser-accent); }
 +
 +/* ---- Quiet tabs (0.5.2b, the default): no boxes, a line by the open tab. Settings > Look and Feel > Tab style. ----
 +   No !important here, so mods that restyle tabs still win. The drop lines and split pairs keep their own shadow. */
 +:root[a-browser-tabs-quiet]:not([a-browser-sidebar-icons]) #a-browser-sidebar .a-browser-side-tab { border-radius: 0; background: none; }
 +:root[a-browser-tabs-quiet]:not([a-browser-sidebar-icons]) #a-browser-sidebar .a-browser-side-tab:hover .a-browser-side-tab-title,
 +:root[a-browser-tabs-quiet]:not([a-browser-sidebar-icons]) #a-browser-sidebar .a-browser-side-tab[selected] .a-browser-side-tab-title {
-+  color: color-mix(in srgb, var(--a-browser-accent) 72%, var(--a-browser-text, currentColor)); }
++  color: color-mix(in srgb, var(--a-browser-accent) 72%, var(--a-browser-text)); }
 +:root[a-browser-tabs-quiet]:not([a-browser-sidebar-icons]) #a-browser-sidebar .a-browser-side-tab[selected] .a-browser-side-tab-title { font-weight: 600; }
 +:root[a-browser-tabs-quiet]:not([a-browser-sidebar-icons]) #a-browser-sidebar .a-browser-side-tab[selected]:not(.a-browser-drop-before, .a-browser-drop-after, [split-first], [split-second]) {
 +  box-shadow: inset 3px 0 var(--a-browser-accent); }
@@ -2697,8 +2611,8 @@
 +:root[a-browser-little] :is(#navigator-toolbox, #a-browser-sidebar, #a-browser-winbar) { display: none !important; }
 +:root[a-browser-little] #tabbrowser-tabbox { margin: 0 8px 8px !important; border-radius: 10px !important; overflow: clip !important; }
 +:root[a-browser-little] :is(#tabbrowser-tabpanels, .browserContainer, .browserStack, browser) { border-radius: 10px !important; }
-+#a-browser-little-bar { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 10px; flex: none; -moz-window-dragging: drag; color: var(--a-browser-text, #f2eff8); background: var(--a-browser-sidebar-bg, #18171c); font: 14px system-ui, sans-serif; }
-+:root[a-browser-little] body { background: var(--a-browser-sidebar-bg, #18171c); }
++#a-browser-little-bar { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 10px; flex: none; -moz-window-dragging: drag; color: var(--a-browser-text); background: var(--a-browser-sidebar-bg); font: 14px system-ui, sans-serif; }
++:root[a-browser-little] body { background: var(--a-browser-sidebar-bg); }
 +#a-browser-little-bar button { all: unset; box-sizing: border-box; cursor: pointer; -moz-window-dragging: no-drag; }
 +#a-browser-little-bar button:focus-visible { outline: 2px solid var(--a-browser-accent); outline-offset: 1px; }
 +.fl-cards { display: flex; flex: 1; min-width: 0; gap: 4px; align-items: center; }
@@ -2711,8 +2625,8 @@
 +.fl-acts, .fl-keepbox { display: flex; align-items: center; flex: none; } .fl-acts { gap: 6px; }
 +#a-browser-little-bar :is(.fl-later, .fl-keep) { height: 34px; padding: 0 14px; border-radius: 9px; font-weight: 600; font-size: 13.5px; white-space: nowrap; display: flex; align-items: center; max-width: 260px; }
 +#a-browser-little-bar .fl-later:hover, #a-browser-little-bar .fl-x:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-+#a-browser-little-bar :is(.fl-keep, .fl-pick) { background: var(--a-browser-accent); color: #101014; }
-+:root[a-browser-light] #a-browser-little-bar :is(.fl-keep, .fl-pick) { color: #fff; }
++#a-browser-little-bar :is(.fl-keep, .fl-pick) { background: var(--a-browser-accent); color: var(--ab-void); }
++:root[a-browser-light] #a-browser-little-bar :is(.fl-keep, .fl-pick) { color: var(--ab-accent-ink); }
 +#a-browser-little-bar :is(.fl-keep, .fl-pick):hover { background: color-mix(in srgb, var(--a-browser-accent) 86%, white); }
 +#a-browser-little-bar .fl-keep:has(+ .fl-pick:not([hidden])) { border-start-end-radius: 0; border-end-end-radius: 0; }
 +#a-browser-little-bar .fl-pick { width: 28px; height: 34px; margin-inline-start: 1px; border-radius: 0 9px 9px 0; background-image: url("chrome://global/skin/icons/arrow-down-12.svg"); background-repeat: no-repeat; background-position: center; -moz-context-properties: fill; fill: currentColor; }
@@ -2720,6 +2634,6 @@
 +#a-browser-little-bar .fl-x { width: 34px; height: 34px; border-radius: 9px; background: url("chrome://global/skin/icons/close.svg") center / 16px no-repeat; -moz-context-properties: fill; fill: currentColor; }
 +
 +/* Window buttons always take A Browser's own ink (suzumio, 2026-12-21: they vanished in the light look, white on white) */
-+:root .titlebar-buttonbox-container { color: var(--a-browser-text, currentColor) !important; }
++:root .titlebar-buttonbox-container { color: var(--a-browser-text) !important; }
 +
 +:is(.a-browser-side-tab-icon:not([default-favicon]), .a-browser-view-row-icon) { -moz-context-properties: fill; fill: currentColor; }

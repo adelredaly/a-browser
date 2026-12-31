@@ -238,7 +238,7 @@ var ABrowserSidebar = {
   // "A Browser has been updated" (2026-12-14, Sammy: Zen shows what changed after every update). Shown once per new build,
   // never on a first run. Newest release first; keep each list short and in users' words.
   WHATS_NEW: [
-    { build: "beta5.4", title: "0.5.4b" },  // the "A Browser has been updated" card subtitle: RAISE THIS every release
+    { build: "beta5.4", title: "0.1.0" },  // the "A Browser has been updated" card subtitle: RAISE THIS every release
     { build: "beta5.3", title: "0.5.3b" },
     { build: "beta5.1", title: "0.5.1b" },
     { build: "beta5", title: "0.5b" },
@@ -285,12 +285,12 @@ var ABrowserSidebar = {
       const text = ["[Desktop Entry]", "Type=Application", "Name=A Browser", "GenericName=Web Browser", "Comment=Browse the web",
         `Exec=${q(bin)} %u`, `Icon=${icon}`, "Terminal=false", "Categories=Network;WebBrowser;",
         "MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;",
-        "StartupWMClass=a-browser", "StartupNotify=true", "Actions=new-window;new-private-window;", "X-A Browser-Managed=true", "",
+        "StartupWMClass=a-browser", "StartupNotify=true", "Actions=new-window;new-private-window;", "X-ABrowser-Managed=true", "",
         "[Desktop Action new-window]", "Name=New Window", `Exec=${q(bin)} --new-window`, "",
         "[Desktop Action new-private-window]", "Name=New Private Window", `Exec=${q(bin)} --private-window`, ""].join("\n");
       if (await IOUtils.exists(file)) {
         const old = await IOUtils.readUTF8(file);
-        if (!old.includes("X-A Browser-Managed=true") || old === text) return;   // the user's own entry, or already right
+        if (!(old.includes("X-ABrowser-Managed=true") || old.includes("X-A Browser-Managed=true")) || old === text) return;   // the user's own entry, or already right
       }
       await IOUtils.makeDirectory(apps, { ignoreExisting: true });
       await IOUtils.writeUTF8(file, text, { tmpPath: file + ".tmp" });
@@ -309,7 +309,7 @@ var ABrowserSidebar = {
     if (busy() && (this._wnTries = (this._wnTries || 0) + 1) < 90) { setTimeout(() => this.showWhatsNew(true), 2000); return; }
     // 2026-12-15 (Sammy: "like Zen"): a short "updated" moment with a drawn green check, then the full changelog on the
     // site opens in a new tab (every change, big and small, plus the community link). Opened from the menu: straight to it.
-    const url = "https://github.com/adelredaly/a-browser/changelog#" + cur;
+    const url = "https://github.com/adelredaly/a-browser/releases"; // the changelog page this used to point at does not exist (404, 2026-12-31)
     if (force === "menu") { openTrustedLinkIn(url, "tab"); return; }
     const card = this.el("div", { id: "a-browser-whatsnew", class: "a-browser-updated", role: "status" },
       this.el("div", { class: "a-browser-updated-card" },
@@ -819,10 +819,12 @@ var ABrowserSidebar = {
     // A cached wallpaper palette is showing while the image loads (ABrowserTheme.applyCached): keep its accent.
     if (window.ABrowserTheme?._holdAccent) return;
     const s = this.spaces().find(x => x.id === this.currentSpaceId());
-    // A space with no color of its own (the default, new ones) follows the palette; with no palette at all: a neutral silver.
-    let color = s?.color || "#d4d4d8";
-    // Light look: deep enough to read on white, like a wallpaper's accent (the silver was invisible, 2026-12-22)
-    if (document.documentElement.hasAttribute("a-browser-light") && /^#[0-9a-f]{6}$/i.test(color) && window.ABrowserTheme) color = ABrowserTheme.lightVersion({ accent: color, sidebarBg: "#f4f3f8" }).accent;
+    // A space with no color of its own (the default, new ones) takes the accent token (a-browser-tokens.css): the mark's
+    // white on black, its black on white. A space the user gave a color keeps it.
+    const own = s?.color || "";
+    let color = own || getComputedStyle(document.documentElement).getPropertyValue("--ab-accent").trim() || "#ffffff";
+    // Light look: a space's own color must be deep enough to read on white (the old silver was invisible, 2026-12-22).
+    if (own && document.documentElement.hasAttribute("a-browser-light") && /^#[0-9a-f]{6}$/i.test(color) && window.ABrowserTheme) color = ABrowserTheme.lightVersion({ accent: color, sidebarBg: "#f4f3f8" }).accent;
     document.documentElement.style.setProperty("--a-browser-accent", color);
     document.getElementById("a-browser-sidebar")?.style.setProperty("--a-browser-tint", color + "26");
   },
@@ -1873,7 +1875,7 @@ var ABrowserSidebar = {
     // Space routing (a-browser-routing.js): this site always opens in a chosen space.
     if (window.ABrowserRouting && /^https?:/.test(url)) {
       const r = window.ABrowserRouting.routeFor(url);
-      items.push([r ? "Edit route..." : "Add route...", () => window.ABrowserRouting.editor(tab, r)]);
+      items.push([r ? "Edit route…" : "Add route…", () => window.ABrowserRouting.editor(tab, r)]);
       if (r) items.push(["Remove route", () => window.ABrowserRouting.setRoutes(window.ABrowserRouting.routes().filter(x => x !== r && !(x.value === r.value && x.match === r.match && x.space === r.space)))]);
       items.push(["Zen this page", () => { gBrowser.selectedTab = tab; window.ABrowserZen?.start(tab.linkedBrowser); }]);
     }
@@ -1881,7 +1883,7 @@ var ABrowserSidebar = {
     const splitItems = window.ABrowserSplit?.menuItems(tab) || [];
     if (splitItems.length) { items.push("-"); items.push(...splitItems); items.push("-"); }
     if (/^https?:/.test(url)) {
-      items.push(["Share...", () => window.ABrowserShare?.open(tab)]);
+      items.push(["Share…", () => window.ABrowserShare?.open(tab)]);
       items.push(["Copy link as Markdown", () => { gBrowser.selectedTab = tab; window.ABrowserActions?.copyURL(true); }]);
     }
     items.push("-");

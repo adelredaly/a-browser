@@ -149,7 +149,7 @@ const ui = {
     const m = picks[this.hero], pal = PALETTES[this.hero % PALETTES.length] || undefined;
     const b = mk("button", "mcta"); b.dataset.turn = m.id; b.addEventListener("click", () => this.set(m.id, !this.isOn(m.id)));
     const dots = mk("div", "mdots", ...picks.map((p, i) => { const d = mLabel(mk("button"), p.name); d.setAttribute("aria-pressed", i === this.hero); d.addEventListener("click", () => { this.hero = i; this.heroInto(h, picks); this.sync(); }); return d; }));
-    h.replaceChildren(mk("div", "msay", mk("span", "mpick", mIcon("star"), "Sammy's pick"), el("strong", null, m.name), el("p", null, m.desc), b), preview("button", m, { wipe: true, palette: pal }), picks.length > 1 ? dots : "");
+    h.replaceChildren(mk("div", "msay", mk("span", "mpick", mIcon("star"), "Editor's pick"), el("strong", null, m.name), el("p", null, m.desc), b), preview("button", m, { wipe: true, palette: pal }), picks.length > 1 ? dots : "");
     const next = () => { if (!h.isConnected) return; if (document.hidden || h.matches(":hover, :focus-within")) { this.timer = setTimeout(next, 2000); return; } this.hero++; this.heroInto(h, picks); this.sync(); };
     if (picks.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) this.timer = setTimeout(next, 9000);
   },

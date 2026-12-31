@@ -1,0 +1,12 @@
+--- a/toolkit/themes/shared/in-content/common-shared.css
++++ b/toolkit/themes/shared/in-content/common-shared.css
+@@ -5,6 +5,9 @@
+ @import url("chrome://global/skin/design-system/tokens-brand.css");
+ @import url("chrome://global/skin/design-system/text-and-typography.css");
+ 
++/* A Browser: about:preferences and about:addons take A Browser's palette, not Firefox's greys. */
++@import url("chrome://browser/content/a-browser-settings/a-browser-tokens.css");
++
+ @namespace html "http://www.w3.org/1999/xhtml";
+ @namespace xul "http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul";
+ 

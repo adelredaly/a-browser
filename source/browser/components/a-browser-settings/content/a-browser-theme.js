@@ -452,10 +452,10 @@ const ABrowserTheme = {
       // The colors could not be read: still show the image, with A Browser's own accent (never keep a stale one).
       console.warn("A Browser theme:", e);
       for (const v of vars) root.style.removeProperty(v);
-      root.style.setProperty("--a-browser-accent", "#9d8cff");
+      root.style.setProperty("--a-browser-accent", getComputedStyle(root).getPropertyValue("--ab-accent").trim() || "#ffffff");
       root.style.setProperty("--a-browser-wallpaper", `url("${url}")`);
       root.setAttribute("a-browser-wallpaper", "");
-      this.publish({ accent: "#9d8cff", sidebarBg: "#100f14" });
+      this.publish({ accent: getComputedStyle(root).getPropertyValue("--ab-accent").trim() || "#ffffff", sidebarBg: "#100f14" });
     }
   },
 

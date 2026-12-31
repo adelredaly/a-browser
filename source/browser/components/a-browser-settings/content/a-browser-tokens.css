@@ -1,0 +1,155 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* ---- A Browser: the one place the interface's colors live --------------------------------
+   The identity is the mark: the white A on black (browser/branding/a-browser). So the surfaces
+   are black, the text is the mark's white, and there is exactly one accent: that same white,
+   used only where something is chosen, focused or active. Nothing else carries a hue, so no
+   grey reads as muddy, and every surface is a step on the same black ramp.
+
+   Every A Browser stylesheet imports this file, and so do the stock Firefox pages A Browser
+   keeps (about:preferences, about:addons, the Library, dialogs). A color is written once, here;
+   a page that hardcodes one is a bug.
+
+   The older --a-browser-* names stay, pointing at the tokens, because the sidebar, the theme
+   code and the wallpaper palette read and write them (a-browser-sidebar.js applyAccent,
+   a-browser-theme.js, ABrowserScheme). */
+
+:root {
+  /* surfaces, darkest first: the window frame, the chrome, the sidebar, cards, hover */
+  --ab-void: #000000;
+  --ab-chrome: #050506;
+  --ab-surface: #0a0a0c;
+  --ab-surface-2: #141417;
+  --ab-surface-3: #1e1e23;
+
+  /* lines and fills: white at low alpha, so they sit right on every surface above */
+  --ab-line: rgba(255, 255, 255, 0.08);
+  --ab-line-strong: rgba(255, 255, 255, 0.16);
+  --ab-fill: rgba(255, 255, 255, 0.06);
+  --ab-fill-hover: rgba(255, 255, 255, 0.1);
+  --ab-fill-active: rgba(255, 255, 255, 0.16);
+
+  /* text: 18.5:1, 8.3:1 and 5.1:1 on --ab-surface (WCAG AA is 4.5:1; text-3 is for disabled labels only) */
+  --ab-text: #f7f7f8;
+  --ab-text-2: #a7a7af;
+  --ab-text-3: #80808a;
+
+  /* the accent: the mark's own white, and the black that sits on it */
+  --ab-accent: #ffffff;
+  --ab-accent-soft: rgba(255, 255, 255, 0.12);
+  --ab-accent-ink: #000000;
+
+  /* one state color, for destructive actions only */
+  --ab-danger: #ff6b6b;
+  --ab-danger-soft: rgba(255, 107, 107, 0.16);
+
+  /* white as an rgb() triplet, for rgb(var(--a-browser-ink) / .08) */
+  --ab-ink-rgb: 255 255 255;
+
+  /* A Browser's own names, kept for the code that reads and writes them */
+  --a-browser-ink: var(--ab-ink-rgb);
+  --a-browser-scheme: dark;
+  --a-browser-frame: var(--ab-void);
+  --a-browser-sidebar-bg: var(--ab-surface);
+  --a-browser-panel-bg: var(--ab-surface-2);
+  --a-browser-empty-bg: var(--ab-surface);
+  --a-browser-text: var(--ab-text);
+  --a-browser-muted: var(--ab-text-2);
+  --a-browser-surface: var(--ab-fill);
+  --a-browser-grid: var(--ab-line);
+  --a-browser-accent: var(--ab-accent);
+  --a-browser-accent-soft: var(--ab-accent-soft);
+  --a-browser-accent-ink: var(--ab-accent-ink);
+  --a-browser-pill-fg: var(--ab-accent-ink);
+  --a-browser-danger: var(--ab-danger);
+
+  /* Dark is A Browser's default, on every desktop: the chrome, the pages A Browser ships and
+     the stock pages all resolve light-dark() and native widgets to the dark side. */
+  color-scheme: dark;
+}
+
+/* Light (Settings > Look and Feel > Look: Light): the same tokens, inverted, so the mark reads
+   black on white and the accent becomes its black. A Browser's own windows and pages set
+   [a-browser-light] from that setting (a-browser-window.js ABrowserScheme), so light comes back
+   with one click and dark stays the default. */
+:root[a-browser-light] {
+  --ab-void: #e9e9ec;
+  --ab-chrome: #f7f7f8;
+  --ab-surface: #ffffff;
+  --ab-surface-2: #ffffff;
+  --ab-surface-3: #f0f0f3;
+
+  --ab-line: rgba(0, 0, 0, 0.1);
+  --ab-line-strong: rgba(0, 0, 0, 0.2);
+  --ab-fill: rgba(0, 0, 0, 0.05);
+  --ab-fill-hover: rgba(0, 0, 0, 0.08);
+  --ab-fill-active: rgba(0, 0, 0, 0.13);
+
+  --ab-text: #111113;
+  --ab-text-2: #55555e;
+  --ab-text-3: #6e6e77;
+
+  --ab-accent: #111113;
+  --ab-accent-soft: rgba(0, 0, 0, 0.1);
+  --ab-accent-ink: #ffffff;
+
+  --ab-danger: #c0392b;
+  --ab-danger-soft: rgba(192, 57, 43, 0.14);
+
+  --ab-ink-rgb: 0 0 0;
+
+  --a-browser-scheme: light;
+  color-scheme: light;
+}
+
+/* ---- The stock Firefox chrome reads these names. Pointing them at the tokens is what stops
+   the toolbar, the address bar, menus, panels, the find bar, the Library and about:addons from
+   falling back to Firefox's own greys (#1c1b22 / #2b2a33 / #42414d).
+   :root[lwtheme] is in the list because Firefox's built-in themes set some of these on that
+   attribute, which is more specific than a plain :root. */
+:root,
+:root[lwtheme] {
+  --toolbar-bgcolor: var(--ab-chrome);
+  --toolbar-color: var(--ab-text);
+  --toolbar-field-background-color: var(--ab-surface-2);
+  --toolbar-field-color: var(--ab-text);
+  --toolbar-field-focus-background-color: var(--ab-surface-2);
+  --toolbar-field-focus-color: var(--ab-text);
+  --toolbox-background-color: var(--ab-chrome);
+  --toolbox-text-color: var(--ab-text);
+  --tabpanel-background-color: var(--ab-void);
+  --chrome-content-separator-color: var(--ab-line);
+
+  --panel-background-color: var(--ab-surface-2);
+  --panel-color: var(--ab-text);
+  --panel-border-color: var(--ab-line);
+  --panel-separator-color: var(--ab-line);
+  --arrowpanel-background: var(--ab-surface-2);
+  --arrowpanel-color: var(--ab-text);
+  --arrowpanel-border-color: var(--ab-line);
+
+  --sidebar-background-color: var(--ab-surface);
+  --background-color-canvas: var(--ab-void);
+  --background-color-box: var(--ab-surface);
+  --background-color-box-info: var(--ab-surface-2);
+  --text-color: var(--ab-text);
+  --border-color: var(--ab-line);
+  --border-color-interactive: var(--ab-line-strong);
+
+  --focus-outline-color: var(--ab-accent);
+  --link-color: var(--ab-text);
+  --link-color-hover: var(--ab-accent);
+  --link-color-active: var(--ab-accent);
+
+  --urlbarview-background-color-selected: var(--ab-fill-active);
+  --urlbar-box-bgcolor: var(--ab-fill);
+}
+
+/* A link is the accent, and the accent is the mark's white: on a black page a white link needs its underline to read
+   as a link at all, instead of a second hue doing that job. */
+:root a:any-link {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

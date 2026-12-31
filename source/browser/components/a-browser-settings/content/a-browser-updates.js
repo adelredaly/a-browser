@@ -13,11 +13,24 @@
 "use strict";
 
 var ABrowserUpdates = (function () {
-  const FEED_URL = "https://adelredaly.github.io/a-browser/updates/latest.json";
+  const FEED_URL_DEFAULT = "https://adelredaly.github.io/a-browser/updates/latest.json";
+  const PREF_FEED = "abrowser.updates.feedUrl";
+
+  function feedUrl() {
+    // The default is our Pages feed. The pref exists so a test or a canary build can point the
+    // updater at a staged feed; nothing on the web can set a pref.
+    try {
+      const v = Services.prefs.getStringPref(PREF_FEED, "");
+      return v || FEED_URL_DEFAULT;
+    } catch (e) {
+      return FEED_URL_DEFAULT;
+    }
+  }
   const PLATFORM = "windows-x86_64";
   const STARTUP_GRACE_S = 30 * 60; // don't re-check on every window if we checked recently
   const FETCH_TIMEOUT_MS = 15000;
   const PREF_LAST = "abrowser.updates.lastCheckS";
+  const PREF_RESULT = "abrowser.updates.lastResult";
   const PREF_ENABLED = "abrowser.updates.enabled";
 
   const { IOUtils } = ChromeUtils.importESModule("resource://gre/modules/IOUtils.sys.mjs");
@@ -37,6 +50,15 @@ var ABrowserUpdates = (function () {
     } catch (e) {
       return 0;
     }
+  }
+
+  function setResult(what) {
+    // No logging noise: the outcome of the last check lives in one pref, so a silent failure can be
+    // diagnosed later (about:config) and a test can assert what actually happened.
+    try {
+      Services.prefs.setStringPref(PREF_RESULT, what);
+      Services.prefs.savePrefFile(null);
+    } catch (e) {}
   }
 
   function markChecked() {
@@ -90,11 +112,18 @@ var ABrowserUpdates = (function () {
     }
   }
 
-  async function sha256Hex(bytes) {
-    const digest = await crypto.subtle.digest("SHA-256", bytes);
-    return Array.from(new Uint8Array(digest))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
+  function sha256Hex(bytes) {
+    // nsICryptoHash rather than crypto.subtle: this runs in a chrome window, and the hash must not
+    // depend on WebCrypto being exposed there.
+    const hash = Cc["@mozilla.org/security/hash;1"].createInstance(Ci.nsICryptoHash);
+    hash.init(Ci.nsICryptoHash.SHA256);
+    hash.update(bytes, bytes.length);
+    const binary = hash.finish(false);
+    let out = "";
+    for (let i = 0; i < binary.length; i++) {
+      out += binary.charCodeAt(i).toString(16).padStart(2, "0");
+    }
+    return out;
   }
 
   async function download(url) {
@@ -122,7 +151,7 @@ var ABrowserUpdates = (function () {
     if (!bytes || !bytes.length) {
       return false; // silent: keep the old version, and retry on the next window
     }
-    const hash = await sha256Hex(bytes);
+    const hash = sha256Hex(bytes);
     if (String(entry.sha256 || "").toLowerCase() !== hash) {
       return false; // never install an unverified file
     }
@@ -165,22 +194,27 @@ var ABrowserUpdates = (function () {
     if (!force && now - lastCheckS() < STARTUP_GRACE_S) {
       return;
     }
-    const feed = await fetchJson(FEED_URL);
+    const feed = await fetchJson(feedUrl());
     if (!feed) {
+      setResult("fetch-failed");
       // offline or the feed did not answer: leave the stamp alone so the next window tries again
       return;
     }
     markChecked();
     if (!feed.platforms || !feed.platforms[PLATFORM]) {
+      setResult("no-platform");
       return;
     }
     const entry = feed.platforms[PLATFORM];
     if (!entry.url || !entry.sha256) {
+      setResult("feed-incomplete");
       return;
     }
     if (!isNewer(feed.version, entry.build_id)) {
+      setResult("not-newer");
       return;
     }
+    setResult("update-available");
 
     const version = feed.version || entry.build_id;
     const notes = feed.notes ? "\n\n" + feed.notes : "";
@@ -188,7 +222,8 @@ var ABrowserUpdates = (function () {
       "A Browser " + version + " is available. It will close now, install, and open again." + notes;
     const flags =
       Services.prompt.BUTTON_POS_0 * Services.prompt.BUTTON_TITLE_IS_STRING +
-      Services.prompt.BUTTON_POS_1 * Services.prompt.BUTTON_TITLE_IS_STRING;
+      Services.prompt.BUTTON_POS_1 * Services.prompt.BUTTON_TITLE_IS_STRING +
+      Services.prompt.BUTTON_POS_0_DEFAULT;
     const choice = Services.prompt.confirmEx(
       win,
       "A Browser update",
@@ -201,11 +236,15 @@ var ABrowserUpdates = (function () {
       { value: false }
     );
     if (choice === 0) {
+      setResult("installing");
       const installed = await install(entry);
       if (!installed) {
+        setResult("install-failed");
         // download or hash failed: do not leave the check stamped, retry on the next window
         Services.prefs.setIntPref(PREF_LAST, 0);
       }
+    } else {
+      setResult("declined");
     }
   }
 
