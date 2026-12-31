@@ -28,10 +28,6 @@ jobs:
       SCCACHE_GHA_ENABLED: 'true'
       SCCACHE_CACHE_SIZE: 6G
       # ---- identity: the only place it enters the build ----
-      # MOZ_APP_VENDOR must come from the environment: mozbuild declares it as a
-      # project_flag with possible_origins=('implied','environment'), so a value
-      # exported from mozconfig is rejected (InvalidOptionError, run 52920774467).
-      MOZ_APP_VENDOR: 'A Browser'
       APP_NAME: abrowser
       APP_BASENAME: ABrowser
       APP_REMOTING_NAME: a-browser
