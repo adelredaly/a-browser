@@ -4872,7 +4872,7 @@
  
 +# A Browser: the built-in blocker (test_block engine) also checks a site's own
 +# subresource requests, like uBlock does. Never the top-level document.
-+- name: privacy.trackingprotection.content.a-browser.first_party
++- name: privacy.trackingprotection.content.abrowser_first_party
 +  type: RelaxedAtomicBool
 +  value: true
 +  mirror: always
@@ -5075,7 +5075,7 @@
 +  if (ShouldClassifyForETP(aRequest, aMode)) {
 +    return true;
 +  }
-+  return StaticPrefs::privacy_trackingprotection_content_a_browser_first_party() &&
++  return StaticPrefs::privacy_trackingprotection_content_abrowser_first_party() &&
 +         !aRequest.AddonMayLoad() &&
 +         !aRequest.RequestType().EqualsLiteral("document");
 +}
@@ -5091,7 +5091,7 @@
    static bool ShouldClassifyNonPassiveForETP(
        const ContentClassifierRequest& aRequest, ClassifyMode aMode);
 +  // A Browser's built-in blocker (test_block): uBlock-style lists also block a site's own ad/tracker requests, never
-+  // the page document itself (pref privacy.trackingprotection.content.a-browser.first_party, default on).
++  // the page document itself (pref privacy.trackingprotection.content.abrowser_first_party, default on).
 +  static bool IsABrowserBlockable(const ContentClassifierRequest& aRequest,
 +                               ClassifyMode aMode);
    static bool IsNonRecommendedAddonRequest(
