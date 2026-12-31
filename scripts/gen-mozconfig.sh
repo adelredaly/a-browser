@@ -13,9 +13,7 @@ ac_add_options --enable-release
 ac_add_options --disable-tests
 ac_add_options --disable-crashreporter
 ac_add_options --disable-debug-symbols
-ac_add_options --enable-update-channel=${UPDATE_CHANNEL}
-export MAR_CHANNEL_ID=${MAR_CHANNEL}
-export ACCEPTED_MAR_CHANNEL_IDS=${MAR_CHANNEL}
+ac_add_options --disable-updater
 ac_add_options --with-branding=${BRANDING_DIR}
 ac_add_options --with-app-name=${APP_NAME}
 ac_add_options --with-app-basename=${APP_BASENAME}

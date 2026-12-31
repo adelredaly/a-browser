@@ -4,7 +4,7 @@
 
 Not a from-scratch browser. `folio-browser/desktop` is a **patch overlay on a Firefox release**: it holds Folio's
 own code (`source/`), one patch per Mozilla file it changes (`patches/`, 128 files), the same set rolled into
-`folio-upstream-changes.patch`, and `build/BASE` = `162.0.1`. A build is: unpack the official Firefox 162.0.1
+`a-browser-upstream-changes.patch`, and `build/BASE` = `162.0.1`. A build is: unpack the official Firefox 162.0.1
 source tarball, apply the patches, copy our `source/` over it, and run `mach build` for the Windows target.
 
 The Windows build is **cross-compiled from Linux** (the author's own setup and Folio's GitHub pipeline both do this).

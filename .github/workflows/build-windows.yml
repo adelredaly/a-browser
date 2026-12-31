@@ -26,13 +26,11 @@ jobs:
       APP_NAME: abrowser
       APP_BASENAME: ABrowser
       APP_REMOTING_NAME: a-browser
-      MAR_CHANNEL: a-browser-release
-      UPDATE_CHANNEL: release
       UPDATE_BASE: https://adelredaly.github.io/a-browser/updates
       BUILD_TARGET_WIN: WINNT_x86_64-msvc
       BRANDING_DIR: browser/branding/a-browser
       SOURCE_DIR: source
-      PATCHSET_FILE: folio-upstream-changes.patch
+      PATCHSET_FILE: a-browser-upstream-changes.patch
     steps:
       - name: Make room
         run: |
@@ -78,9 +76,7 @@ jobs:
           ac_add_options --disable-tests
           ac_add_options --disable-crashreporter
           ac_add_options --disable-debug-symbols
-          ac_add_options --enable-update-channel=${UPDATE_CHANNEL}
-          export MAR_CHANNEL_ID=${MAR_CHANNEL}
-          export ACCEPTED_MAR_CHANNEL_IDS=${MAR_CHANNEL}
+          ac_add_options --disable-updater
           ac_add_options --with-branding=${BRANDING_DIR}
           ac_add_options --with-app-name=${APP_NAME}
           ac_add_options --with-app-basename=${APP_BASENAME}
@@ -90,18 +86,20 @@ jobs:
           M
           sed -i 's/^          //' ff/mozconfig
           cat ff/mozconfig
-      - name: "Update path: Mozilla public certs, never Folio's"
+      - name: "Update path: no updater, no Folio certs"
         run: |
           set -euo pipefail
           cd ff
+          # The updater is not built at all (--disable-updater), so no MAR cert set is embedded.
+          # Still revert Folio's cert patch if the patch set carries it, so nothing references files
+          # that are not in the repo.
           F=toolkit/mozapps/update/updater/moz.build
-          if grep -q 'folio_primary.der' "$F"; then
-            echo "reverting Folio's MAR cert patch (their .der files are not in the repo; the build would fail)"
-            patch -p1 -R --forward < ../repo/patches/toolkit_mozapps_update_updater_moz.build.patch
+          if [ -f "$F" ] && grep -q 'folio_primary.der' "$F"; then
+            echo "reverting Folio's MAR cert patch"
+            patch -p1 -R --forward < ../repo/patches/toolkit_mozapps_update_updater_moz.build.patch || true
           fi
-          grep -q 'release_primary.der' "$F"
-          ! grep -q 'folio_' "$F"
-          echo "updater certs ok"
+          if [ -f "$F" ]; then ! grep -q 'folio_' "$F"; fi
+          echo "updater path ok"
       - name: Tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq msitools m4 unzip zip

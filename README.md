@@ -38,16 +38,20 @@ top of each script for your machine.
 
 ## Updates
 
-The Mozilla-style MAR updater is **off** (`--disable-updater` in the mozconfig): signing MAR files needs private keys
-that only exist on a release machine. Updates come from a `latest.json` manifest instead, the same way A Whisper
-updates itself.
+The Mozilla-style updater is **off in this build**: the mozconfig has `--disable-updater`, and there is no update
+channel and no MAR channel. Signing MAR files needs private keys that only exist on a release machine, so this build
+ships with no update channel at all and does not check for updates anywhere.
+
+A `latest.json` feed is already published on our Pages
+(`https://adelredaly.github.io/a-browser/updates/latest.json`), but nothing in this build reads it yet. Turning updates
+on is a later cycle: our own updater reading `latest.json`, checking the sha256 and installing the new build.
 
 ## Identity
 
 | | |
 | --- | --- |
 | Name | A Browser |
-| Executable / app name | `a-browser` (`a-browser.exe`) |
+| Executable / app name | `abrowser` (`ABrowser.exe`) |
 | Branding | `browser/branding/a-browser` |
 | About page | `about:a-browser` |
 | Internal prefs | `a-browser.*` |
