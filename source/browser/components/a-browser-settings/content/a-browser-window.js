@@ -368,3 +368,19 @@ function aBrowserPillColor(el, iconUrlOrImg) {
     onLocationChange(wp) { if (wp?.isTopLevel) focusBar(); },
   });
 })();
+
+// A Browser updates (2026-12-31): our own feed and our own installer. Firefox's MAR updater is disabled
+// in this build (--disable-updater), so this is the only update path the browser has.
+(function aBrowserUpdatesStart() {
+  try {
+    Services.scriptloader.loadSubScript(
+      "chrome://browser/content/a-browser-settings/a-browser-updates.js",
+      window
+    );
+    if (window.ABrowserUpdates) {
+      window.ABrowserUpdates.maybeCheck();
+    }
+  } catch (e) {
+    // never let the updater break a window
+  }
+})();

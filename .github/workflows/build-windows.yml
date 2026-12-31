@@ -107,6 +107,7 @@ jobs:
           ac_add_options --with-app-basename=${APP_BASENAME}
           mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-win
           export MOZ_APP_REMOTINGNAME=${APP_REMOTING_NAME}
+          export MOZ_APP_VENDOR="A Browser"
           ${CC_OPT}
           M
           sed -i 's/^          //' ff/mozconfig
@@ -152,6 +153,8 @@ jobs:
           cd ff/obj-win/dist/bin
           echo "--- application.ini ---"
           grep -E '^(Name|Version|BuildID|Vendor|URL=)' application.ini
+          # The vendor fix must have taken: shipping an installer that calls itself Mozilla is a failure.
+          ! grep -q '^Vendor=Mozilla$' application.ini
           # The [AppUpdate] block is wrapped in #if MOZ_UPDATER in build/application.ini.in,
           # so with --disable-updater it is absent by design. Check it only when it exists.
           if grep -q '^URL=' application.ini; then

@@ -28,6 +28,7 @@ browser.jar:
   content/browser/a-browser-settings/a-browser-site.js (./content/a-browser-site.js)
   content/browser/a-browser-settings/a-browser-peek.js (./content/a-browser-peek.js)
   content/browser/a-browser-settings/a-browser-window.js (./content/a-browser-window.js)
+  content/browser/a-browser-settings/a-browser-updates.js (./content/a-browser-updates.js)
   content/browser/a-browser-settings/blocker/ublock-scriptlets.json (./blocker/ublock-scriptlets.json)
   content/browser/a-browser-settings/blocker/lists/easylist.txt (./blocker/lists/easylist.txt)
   content/browser/a-browser-settings/blocker/lists/easyprivacy.txt (./blocker/lists/easyprivacy.txt)

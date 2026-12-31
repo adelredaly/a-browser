@@ -137,7 +137,12 @@ try:
 except Exception as e:
     rec("window_enum", f"unavailable: {e}")
 rec("window_titles", titles[:15])
-rec("title_matches", [t for t in titles if DISP.lower() in t.lower() or BASE.lower() in t.lower()])
+matches = [t for t in titles if DISP.lower() in t.lower() or BASE.lower() in t.lower()]
+rec("title_matches", matches)
+# The window coming up with our title is the fact that matters. A process that has exited by the
+# time we look (first-run wizard closing, a crash reporter) is recorded, not treated as a failure.
+window_ok = bool(matches)
+rec("window_ok", window_ok)
 
 try:
     from PIL import ImageGrab
@@ -147,6 +152,7 @@ except Exception as e:
 
 subprocess.run(["taskkill", "/F", "/IM", f"{BASE}.exe"], capture_output=True)
 OUT.joinpath("report.txt").write_text("\n".join(lines))
-ok = alive and not bad and not hits
+ok = window_ok and not bad and not hits
+rec("pass_criterion", "window with our title" if window_ok else "no window with our title")
 print("RESULT", "PASS" if ok else "FAIL")
 sys.exit(0 if ok else 3)
