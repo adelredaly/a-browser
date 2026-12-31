@@ -1,0 +1,28 @@
+--- a/remote/components/RemoteAgent.sys.mjs
++++ b/remote/components/RemoteAgent.sys.mjs
+@@ -212,6 +212,12 @@
+       enabled = cmdLine.handleFlag("remote-debugging-port", false);
+     }
+ 
++    // A Browser: "Let Claude control A Browser" (a-browser.ai.control) starts WebDriver BiDi on its default port too (see Marionette).
++    if (!enabled && Services.prefs.getBoolPref("a-browser.ai.marionette", false)) {
++      enabled = true;
++      this.aBrowserOnlyFromPref = true;
++    }
++
+     return enabled;
+   }
+ 
+@@ -340,6 +346,12 @@
+       await this.#webDriverBiDi?.start();
+     } catch (e) {
+       await this.#stop();
++      // A Browser (2026-12-15, hunter A): when only A Browser's "Let Claude control A Browser" switch started the agent, a busy port
++      // (another browser with remote debugging) must not kill A Browser at every launch: keep browsing without the agent.
++      if (this.aBrowserOnlyFromPref) {
++        lazy.logger.warn(`A Browser: Claude control could not start (${e.message}); A Browser keeps running without it`);
++        return;
++      }
+       lazy.logger.error(
+         `Unable to start the RemoteAgent: ${e.message}, closing`,
+         e

@@ -1,0 +1,29 @@
+--- a/browser/actors/ClickHandlerParent.sys.mjs
++++ b/browser/actors/ClickHandlerParent.sys.mjs
+@@ -98,6 +98,26 @@
+       /* Skip invalid URIs. */
+     }
+ 
++    if (data.aBrowserLittle && /^https?:/i.test(data.href) && !window.PrivateBrowsingUtils.isWindowPrivate(window)) {
++      ChromeUtils.importESModule("resource:///modules/ABrowserLittle.sys.mjs").ABrowserLittle.open(data.href, {
++        opener: window,
++        principal: data.triggeringPrincipal,
++        userContextId: Number(browser.getAttribute("usercontextid")) || 0,
++      });
++      return;
++    }
++
++    // A Browser Glance: Alt+click previews the link in a floating card (a-browser-glance.js).
++    if (data.aBrowserGlance && window.ABrowserGlance) {
++      window.ABrowserGlance.open(data.href, {
++        triggeringPrincipal: data.triggeringPrincipal,
++        userContextId: Number(browser.getAttribute("usercontextid")) || 0,
++        screenX: data.screenX,
++        screenY: data.screenY,
++      });
++      return;
++    }
++
+     // This part is based on handleLinkClick.
+     var where = lazy.BrowserUtils.whereToOpenLink(data);
+     if (where == "current") {

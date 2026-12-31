@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<link rel="icon" type="image/svg+xml" href="chrome://branding/content/a-browser-mark.svg">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome:; script-src chrome:; style-src chrome: blob:; img-src chrome: data: blob: https: page-icon:; object-src 'none'">
+<link rel="stylesheet" href="chrome://browser/content/a-browser-settings/a-browser-newtab.css">
+</head>
+<body>
+<main class="newtab">
+  <div class="mark" role="img" aria-label="A Browser"><div class="mark-wall"></div></div>
+  <div class="clock" aria-live="off"><div id="time" class="time"></div><div id="date" class="date"></div></div>
+</main>
+<div id="menu" class="menu" hidden>
+  <button id="menu-wallpaper" class="menu-item" type="button">Change wallpaper…</button>
+  <button id="menu-customize" class="menu-item" type="button">Customize…</button>
+</div>
+<input id="wallpaper-file" type="file" accept="image/*" hidden>
+<script src="chrome://browser/content/a-browser-settings/a-browser-newtab.js"></script>
+<script src="chrome://browser/content/a-browser-settings/a-browser-newtab-custom.js"></script>
+</body>
+</html>

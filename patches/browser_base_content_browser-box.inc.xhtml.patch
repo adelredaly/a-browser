@@ -1,0 +1,27 @@
+--- a/browser/base/content/browser-box.inc.xhtml
++++ b/browser/base/content/browser-box.inc.xhtml
+@@ -3,6 +3,24 @@
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ <hbox flex="1" id="browser">
++  <!-- A Browser sidebar: our own, the only sidebar. Logic in a-browser-settings/content/a-browser-sidebar.js -->
++  <vbox id="a-browser-sidebar" class="chromeclass-extrachrome">
++    <vbox id="a-browser-sidebar-body" flex="1">
++      <!-- Spaces sit under the Essentials and above the tabs (the Essentials grid is prepended to this list). -->
++      <vbox id="a-browser-sidebar-tabs" flex="1">
++        <hbox id="a-browser-spaces" class="a-browser-side-row"/>
++      </vbox>
++      <vbox id="a-browser-sidebar-view" flex="1" hidden="true"/>
++    </vbox>
++    <hbox id="a-browser-sidebar-bottom" class="a-browser-side-row">
++      <toolbarbutton class="a-browser-side-button" id="a-browser-side-settings" data-a-browser-icon="gear" tooltiptext="Settings"/>
++      <spacer flex="1"/>
++      <toolbarbutton class="a-browser-side-button" id="a-browser-side-downloads" data-view="downloads" data-a-browser-icon="download" tooltiptext="Downloads"/>
++      <spacer flex="1"/>
++      <toolbarbutton class="a-browser-side-button" id="a-browser-side-history" data-view="history" data-a-browser-icon="clock" tooltiptext="History"/>
++    </hbox>
++    <box id="a-browser-sidebar-resizer" tooltiptext="Drag to resize"/>
++  </vbox>
+   <box context="sidebar-context-menu" id="sidebar-container" hidden="true">
+     <html:sidebar-main flex="1">
+       <box id="vertical-tabs" slot="tabstrip" customizable="true" contextmenu="toolbar-context-menu"></box>

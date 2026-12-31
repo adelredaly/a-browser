@@ -1,0 +1,14 @@
+--- a/browser/app/distribution/moz.build
++++ b/browser/app/distribution/moz.build
+@@ -8,3 +8,11 @@
+     FINAL_TARGET_FILES.distribution += [
+         "distribution.ini",
+     ]
++
++FINAL_TARGET_FILES.distribution += [
++    "policies.json",
++]
++
++
++# A Browser: no add-ons are bundled. Proton VPN removed 2026-12-02 (Sammy: annoying, opened on every start);
++# uBlock Origin replaced by ABrowserBlocker.sys.mjs on 2026-11-27.

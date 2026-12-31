@@ -1,0 +1,13 @@
+--- a/browser/components/about/AboutRedirector.cpp
++++ b/browser/components/about/AboutRedirector.cpp
+@@ -100,6 +100,10 @@
+          nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+     {"policies", "chrome://browser/content/policies/aboutPolicies.html",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
++    {"a-browser-newtab", "chrome://browser/content/a-browser-settings/a-browser-newtab.html",
++     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},  // A Browser new tab
++    {"a-browser", "chrome://browser/content/a-browser-settings/about-a-browser.html",
++     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},  // A Browser
+     {"preferences", "chrome://browser/content/preferences/preferences.xhtml",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+     {"privatebrowsing", "chrome://browser/content/aboutPrivateBrowsing.html",

@@ -1,0 +1,11 @@
+--- a/build/pgo/index.html
++++ b/build/pgo/index.html
+@@ -230,7 +230,7 @@
+     ),
+     new Item(
+       "http://localhost:8000/index.html?startAutomatically=true",
+-      extendedTimeout,
++      extendedTimeout, // A Browser 2026-12-06: back to Mozilla default 2 min (6 min grew the training browser to 8+ GB, builds OOM-killed)
+       "benchmark"
+     ),
+     new Item(

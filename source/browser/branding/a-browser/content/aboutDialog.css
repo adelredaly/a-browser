@@ -1,0 +1,47 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* A Browser's About window (Help > About).
+   Firefox's own lines credit Mozilla and ask for donations to Mozilla, and the
+   bottom links are Firefox's terms and privacy notice. None of that is true
+   here, so they are hidden and replaced by one line of ours. The licenses link
+   (about:license) stays: this build ships under MPL 2.0. */
+@media not ((prefers-contrast) and (prefers-color-scheme: light)) {
+  #aboutDialogContainer {
+    background-color: #101014;
+    color: #ececf1;
+    color-scheme: dark;
+  }
+
+  #bottomBox {
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+}
+
+#rightBox {
+  background-size: auto 44px;
+  margin-inline: 30px;
+  padding-top: 64px;
+}
+
+#bottomBox {
+  padding: 15px 10px;
+}
+
+#communityDesc,
+#communityExperimentalDesc,
+#contributeDesc,
+#contributeDescReferrals,
+#bottomBox .bottom-link:not([href="about:license"]) {
+  display: none !important;
+}
+
+#detailsBox::after {
+  content: "The web, your way. Built on Firefox, with A Browser's own interface and privacy defaults.";
+  display: block;
+  margin-top: 1em;
+  max-width: 34em;
+  line-height: 1.45;
+  opacity: 0.75;
+}

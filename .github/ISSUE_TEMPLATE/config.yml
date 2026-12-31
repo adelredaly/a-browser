@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and answers
+    url: https://github.com/adelredaly/a-browser#readme
+    about: Common questions (systems, ad blocker, Arc import, privacy) are answered on the site.

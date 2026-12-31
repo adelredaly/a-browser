@@ -1,0 +1,33 @@
+--- a/browser/base/content/global-scripts.js
++++ b/browser/base/content/global-scripts.js
+@@ -20,6 +20,30 @@
+   Services.scriptloader.loadSubScript("chrome://global/content/editMenuOverlay.js", this);
+   Services.scriptloader.loadSubScript("chrome://browser/content/utilityOverlay.js", this);
+   Services.scriptloader.loadSubScript("chrome://browser/content/browser-sets.js", this);
++  // A Browser: drag toolbar buttons anytime.
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-drag.js", this);
++  // A Browser: our own sidebar (icons, tabs, Ctrl+S toggle).
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-sidebar.js", this);
++  // (a-browser-sidebar.js was split into these on 2026-11-26; same order as their old place in the file.)
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-theme.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-zoom.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-arc.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-site.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-peek.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-window.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-seethrough.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-privacy.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-typing.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-music.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-tabs.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-actions.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-containers.js", this);
++  Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-keys.js", this);
++  try { Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-glance.js", this); } catch (e) { console.error("A Browser: a-browser-glance.js", e); }
++  try { Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-routing.js", this); } catch (e) { console.error("A Browser: a-browser-routing.js", e); }
++  try { Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-little.js", this); } catch (e) { console.error("A Browser: a-browser-little.js", e); }
++  try { Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-zen.js", this); } catch (e) { console.error("A Browser: a-browser-zen.js", e); }
++  try { Services.scriptloader.loadSubScript("chrome://browser/content/a-browser-settings/a-browser-share.js", this); } catch (e) { console.error("A Browser: a-browser-share.js", e); }
+   if (AppConstants.platform == "macosx") {
+     Services.scriptloader.loadSubScript("chrome://global/content/macWindowMenu.js", this);
+   }

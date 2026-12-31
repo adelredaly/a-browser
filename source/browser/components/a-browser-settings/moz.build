@@ -1,0 +1,4 @@
+# A Browser Appearance page: switches that show or hide each part of the browser UI.
+JAR_MANIFESTS += ["jar.mn"]
+
+EXTRA_JS_MODULES += ["ABrowserSync.sys.mjs"]

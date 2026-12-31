@@ -1,0 +1,15 @@
+--- a/browser/components/migration/MigrationUtils.sys.mjs
++++ b/browser/components/migration/MigrationUtils.sys.mjs
+@@ -133,6 +133,12 @@
+       "moz-src:///browser/components/migration/ChromeProfileMigrator.sys.mjs",
+     platforms: ["linux", "macosx", "win"],
+   },
++  // A Browser: Helium on all three (data paths in ChromeMigrationUtils.getDataPath; Windows path not yet checked on a real PC).
++  HeliumProfileMigrator: {
++    moduleURI:
++      "moz-src:///browser/components/migration/ChromeProfileMigrator.sys.mjs",
++    platforms: ["linux", "macosx", "win"],
++  },
+   OperaGXProfileMigrator: {
+     moduleURI:
+       "moz-src:///browser/components/migration/ChromeProfileMigrator.sys.mjs",

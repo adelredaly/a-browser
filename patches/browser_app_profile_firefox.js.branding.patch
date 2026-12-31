@@ -1,0 +1,35 @@
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -1702,21 +1702,26 @@
+ pref("browser.zoom.updateBackgroundTabs", true);
+ 
+ // The breakpad report server to link to in about:crashes
+-pref("breakpad.reportURL", "https://crash-stats.mozilla.org/report/index/");
++pref("breakpad.reportURL", "");
+ 
+ // URL for "Learn More" for DataCollection
+ pref("toolkit.datacollection.infoURL",
+-     "https://www.mozilla.org/legal/privacy/firefox.html");
++     "https://github.com/adelredaly/a-browser#privacy");
+ 
+ // base URL for web-based support pages
+-pref("app.support.baseURL", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/");
++pref("app.support.baseURL", "https://github.com/adelredaly/a-browser/issues/new");
+ 
+ // base url for web-based feedback pages
+-pref("app.feedback.baseURL", "https://ideas.mozilla.org/");
++pref("app.feedback.baseURL", "https://github.com/adelredaly/a-browser/issues");
+ 
+ pref("security.certerrors.permanentOverride", true);
+-pref("security.certerrors.mitm.priming.enabled", true);
+-pref("security.certerrors.mitm.priming.endpoint", "https://mitmdetection.services.mozilla.com/");
++pref("security.certerrors.mitm.priming.enabled", false);
++pref("security.certerrors.mitm.priming.endpoint", "");
++
++// A Browser: Arabic first, English second (Adel is in Egypt). This is the
++// Accept-Language sent to sites and used to pick page languages; the UI stays
++// en-US until the build ships the Arabic locale (docs/locale-ar.md).
++pref("intl.accept_languages", "ar-EG,ar,en-US,en");
+ pref("security.certerrors.mitm.auto_enable_enterprise_roots", true);
+ 
+ // Whether the bookmark panel should be shown when bookmarking a page.

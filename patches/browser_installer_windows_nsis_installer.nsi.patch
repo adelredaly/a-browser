@@ -1,0 +1,12 @@
+--- a/browser/installer/windows/nsis/installer.nsi
++++ b/browser/installer/windows/nsis/installer.nsi
+@@ -1032,6 +1032,9 @@
+ ; since we'd be double-counting the number of installations. The stub installer
+ ; is repsonsible for sending the ping in that case.
+ Function SendPingIfApplicable
++  ; A Browser: the installer sends no telemetry. Mozilla's full installer pings
++  ; incoming.telemetry.mozilla.org on every install; this one never does.
++  Return
+   ClearErrors
+   ${GetParameters} $0
+   ${GetOptions} $0 "/LaunchedFromStub" $0

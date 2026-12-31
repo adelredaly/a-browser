@@ -1,0 +1,43 @@
+--- a/dom/base/Navigator.cpp
++++ b/dom/base/Navigator.cpp
+@@ -31,6 +31,7 @@
+ #include "nsIXULAppInfo.h"
+ #include "nsMimeTypeArray.h"
+ #include "nsPluginArray.h"
++#include "FontVisibilityProvider.h"
+ #include "nsUnicharUtils.h"
+ #ifdef FUZZING
+ #  include "mozilla/StaticPrefs_fuzzing.h"
+@@ -695,11 +696,16 @@
+     return 1;
+   }
+ 
++  uint64_t farble = FontVisibilityProvider::FarbleSeedForDocument(mWindow->GetExtantDoc(), RFPTarget::HWConcurrencyFarbling);
++  if (farble) {
++    farble = FontVisibilityProvider::FarbleMix(farble, 1) | 1;
++  }
+   return rts->ClampedHardwareConcurrency(
+       nsGlobalWindowInner::Cast(mWindow)->ShouldResistFingerprinting(
+           RFPTarget::NavigatorHWConcurrency),
+       nsGlobalWindowInner::Cast(mWindow)->ShouldResistFingerprinting(
+-          RFPTarget::NavigatorHWConcurrencyTiered));
++          RFPTarget::NavigatorHWConcurrencyTiered),
++      farble);
+ }
+ 
+ namespace {
+@@ -2375,6 +2381,14 @@
+ /* static */
+ bool Navigator::Webdriver() {
+ #ifdef ENABLE_WEBDRIVER
++  // A Browser (2026-11-27): Claude control (a-browser.ai.control) runs Marionette in the user's own everyday browser. Firefox
++  // then reports navigator.webdriver = true to every page, and Cloudflare's "confirm you're human" check loops forever
++  // on it (ChatGPT, Discord, shops...). This is a real person's browser, not a test bot, so while Claude control is on
++  // the flag stays hidden from websites. a-browser.ai.hideWebdriver = false restores Firefox's behaviour.
++  if (Preferences::GetBool("a-browser.ai.marionette", false) &&
++      Preferences::GetBool("a-browser.ai.hideWebdriver", true)) {
++    return false;
++  }
+   nsCOMPtr<nsIMarionette> marionette = do_GetService(NS_MARIONETTE_CONTRACTID);
+   if (marionette) {
+     bool isBrowserAutomationRunning = false;

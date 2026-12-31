@@ -1,0 +1,64 @@
+--- a/browser/modules/AboutNewTab.sys.mjs
++++ b/browser/modules/AboutNewTab.sys.mjs
+@@ -45,8 +45,8 @@
+ 
+   _cachedTopSites: null,
+ 
+-  _newTabURL: ABOUT_URL,
+-  _newTabURLOverridden: false,
++  _newTabURL: "about:a-browser-newtab", // A Browser: our own page is the new tab
++  _newTabURLOverridden: true,
+ 
+   /**
+    * init - Initializes an instance of Activity Stream if one doesn't exist already.
+@@ -103,7 +103,14 @@
+     }
+ 
+     // More initialization happens here
+-    this.toggleActivityStream(true);
++    // A Browser (2026-12-02): A Browser never shows Firefox's new tab (about:a-browser-newtab is the only one), so Activity
++    // Stream (top sites, stories, weather, messaging feeds, ranking workers) is not started: it only cost memory and
++    // CPU in the main process. a-browser.activitystream.enabled=true brings it back.
++    if (Services.prefs.getBoolPref("a-browser.activitystream.enabled", false)) {
++      this.toggleActivityStream(true);
++    } else {
++      this._activityStreamResolver?.();
++    }
+     this.initialized = true;
+ 
+     Services.obs.addObserver(
+@@ -137,7 +144,7 @@
+       this._activityStreamEnabled = false;
+     }
+ 
+-    this._newTabURL = ABOUT_URL;
++    this._newTabURL = "about:a-browser-newtab";
+     return true;
+   },
+ 
+@@ -170,9 +177,9 @@
+   },
+ 
+   resetNewTabURL() {
+-    this._newTabURLOverridden = false;
+-    this._newTabURL = ABOUT_URL;
+-    this.toggleActivityStream(true, true);
++    this._newTabURLOverridden = true;
++    this._newTabURL = "about:a-browser-newtab";
++    this.toggleActivityStream(false, true);
+     this.notifyChange();
+   },
+ 
+@@ -184,6 +191,12 @@
+    * onBrowserReady - Continues the initialization of Activity Stream after browser is ready.
+    */
+   async onBrowserReady() {
++    // A Browser (2026-12-03): the startup observer calls this whether or not init() enabled Activity Stream, so the
++    // 2026-12-02 "not started" change alone did nothing (its feeds and ranking worker still ran). Stop here too.
++    if (!Services.prefs.getBoolPref("a-browser.activitystream.enabled", false)) {
++      this._activityStreamResolver?.();
++      return;
++    }
+     if (this.activityStream && this.activityStream.initialized) {
+       return;
+     }

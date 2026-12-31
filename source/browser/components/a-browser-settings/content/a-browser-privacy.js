@@ -1,0 +1,73 @@
+/* A Browser: privacy kill switches that have no settings toggle (they must stay off).
+   An older profile can hold a user value that beats A Browser's default (e.g. showSponsored=true was saved by Firefox
+   before A Browser existed), so these are written at every start. */
+(() => {
+  const FORCED = {
+    "datareporting.healthreport.uploadEnabled": false,
+    "datareporting.policy.dataSubmissionEnabled": false,
+    "app.shield.optoutstudies.enabled": false,
+    "browser.newtabpage.activity-stream.showSponsored": false,
+    "browser.newtabpage.activity-stream.showSponsoredTopSites": false,
+    "browser.urlbar.quicksuggest.enabled": false,
+    "browser.urlbar.suggest.quicksuggest.sponsored": false,
+    "browser.urlbar.suggest.quicksuggest.nonsponsored": false,
+    "browser.urlbar.suggest.trending": false,
+    "browser.safebrowsing.malware.enabled": false,
+    "browser.safebrowsing.phishing.enabled": false,
+    "browser.safebrowsing.downloads.enabled": false,
+    "browser.safebrowsing.downloads.remote.enabled": false,
+    "browser.tabs.crashReporting.sendReport": false,
+  };
+  const prefs = Services.prefs;
+  for (const [name, value] of Object.entries(FORCED)) {
+    try { if (prefs.getBoolPref(name, !value) !== value) prefs.setBoolPref(name, value); } catch (e) { /* pref missing in this build */ }
+  }
+})();
+
+
+// ---- DRM, ask first (2026-11-27) ----
+// With DRM off, Firefox's plugin downloader is blocked (firefox.js: media.gmp-manager.url = data:, updateEnabled = false):
+// left on, it asked Mozilla's server for a plugin list on every profile. When DRM is turned on (Firefox's "Enable DRM" bar
+// on Netflix and the like, or Settings > Privacy and security), the downloader gets Mozilla's real address back and fetches
+// Google's Widevine (the only plugin left visible); turned off, it is blocked again. Idempotent, so every window may run it.
+var ABrowserDRM = {
+  URL: "https://aus5.mozilla.org/update/3/GMP/%VERSION%/%BUILD_ID%/%BUILD_TARGET%/%LOCALE%/%CHANNEL%/%OS_VERSION%/%DISTRIBUTION%/%DISTRIBUTION_VERSION%/update.xml",
+  sync() {
+    const P = Services.prefs;
+    if (P.getBoolPref("media.eme.enabled", false)) {
+      if (P.getStringPref("media.gmp-manager.url", "") !== ABrowserDRM.URL) P.setStringPref("media.gmp-manager.url", ABrowserDRM.URL);
+      if (!P.getBoolPref("media.gmp-manager.updateEnabled", false)) P.setBoolPref("media.gmp-manager.updateEnabled", true);
+    } else {
+      if (P.prefHasUserValue("media.gmp-manager.url")) P.clearUserPref("media.gmp-manager.url");
+      if (P.prefHasUserValue("media.gmp-manager.updateEnabled")) P.clearUserPref("media.gmp-manager.updateEnabled");
+    }
+  },
+};
+ABrowserDRM.sync();
+Services.prefs.addObserver("media.eme.enabled", ABrowserDRM.sync);
+window.addEventListener("unload", () => Services.prefs.removeObserver("media.eme.enabled", ABrowserDRM.sync));
+
+
+// ---- Settings never wait for a clean quit (2026-11-27, Sammy: "I changed see-through, closed A Browser, and it came back
+// changed"). Firefox keeps pref changes in memory and writes prefs.js at shutdown; a quit that is cut short (a kill key,
+// a crash, power loss) lost them. Any A Browser setting change is now written to disk within a second (each window may
+// trigger it; a second save is harmless).
+{
+  const ABrowserPrefSaver = window.ABrowserPrefSaver = {
+    _t: 0,
+    observe(subject, topic, name) {
+      if (ABrowserPrefSaver._t) return;
+      ABrowserPrefSaver._t = setTimeout(() => {
+        ABrowserPrefSaver._t = 0;
+        try { Services.prefs.savePrefFile(null); } catch (e) { /* shutting down: Firefox saves them itself */ }
+      }, 800);
+    },
+  };
+  for (const branch of ["a-browser.", "browser.startup.", "layout.css.prefers-color-scheme.", "media.eme.", "extensions.update.", "privacy.", "dom.security."]) {
+    Services.prefs.addObserver(branch, ABrowserPrefSaver);
+  }
+  window.addEventListener("unload", () => {
+    for (const branch of ["a-browser.", "browser.startup.", "layout.css.prefers-color-scheme.", "media.eme.", "extensions.update.", "privacy.", "dom.security."]) Services.prefs.removeObserver(branch, ABrowserPrefSaver);
+    clearTimeout(ABrowserPrefSaver._t);
+  }, { once: true });
+}

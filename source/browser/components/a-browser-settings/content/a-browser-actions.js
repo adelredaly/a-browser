@@ -1,0 +1,134 @@
+/* A Browser actions that Zen has on keys: copy the page link (also as Markdown), close all unpinned tabs, pin or unpin a tab,
+   show history. Plus ABrowserToast: the small animated notice at the top right ("Copied current URL!"). The keys live in
+   browser-sets.inc.xhtml (key_a-browser*), are listed in Settings > Keyboard Shortcuts, and can be changed there. */
+(() => {
+  let makeIcon = null;
+  try { makeIcon = ChromeUtils.importESModule("chrome://browser/content/a-browser-settings/a-browser-icons.mjs").makeIcon; } catch (e) { /* the CSS check stays */ }
+  const ABrowserToast = {
+    _el: null,
+    _timer: null,
+    // parts: strings, or { key: "Ctrl+Shift+T" } for a key cap. opts: { timeout, action: { label, run } }
+    show(parts, opts = {}) {
+      this.hide(true);
+      const root = document.documentElement;
+      const node = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
+      node.id = "a-browser-notice";
+      const icon = document.createElementNS("http://www.w3.org/1999/xhtml", "span");
+      icon.className = "a-browser-notice-icon";
+      const tick = makeIcon?.(document, "check", { size: 12, strokeWidth: 3.4 });
+      if (tick) icon.append(tick); else icon.setAttribute("css-check", "");
+      node.append(icon);
+      const text = document.createElementNS("http://www.w3.org/1999/xhtml", "span");
+      for (const p of [].concat(parts)) {
+        if (typeof p === "string") text.append(document.createTextNode(p));
+        else {
+          const k = document.createElementNS("http://www.w3.org/1999/xhtml", "span");
+          k.className = "a-browser-notice-key";
+          k.textContent = p.key;
+          text.append(k);
+        }
+      }
+      node.append(text);
+      if (opts.action) {
+        const b = document.createElementNS("http://www.w3.org/1999/xhtml", "button");
+        b.className = "a-browser-notice-btn";
+        b.textContent = opts.action.label;
+        b.addEventListener("click", () => { this.hide(); opts.action.run(); });
+        node.append(b);
+      }
+      root.append(node);
+      this._el = node;
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        node.animate([
+          { opacity: 0, transform: "translateY(-16px) scale(0.93)" },
+          { opacity: 1, transform: "none" },
+        ], { duration: 300, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+        icon.animate([{ transform: "scale(0.3)", opacity: 0 }, { transform: "scale(1.15)", opacity: 1, offset: 0.7 }, { transform: "scale(1)", opacity: 1 }],
+          { duration: 420, delay: 110, easing: "ease-out", fill: "backwards" });
+      }
+      setTimeout(() => icon.firstChild?.aBrowserPlay?.(), 160); // the check draws itself right after the notice lands
+      this._timer = setTimeout(() => this.hide(), opts.timeout || 2600);
+    },
+    hide(now) {
+      clearTimeout(this._timer);
+      const node = this._el;
+      this._el = null;
+      if (!node) return;
+      if (now || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { node.remove(); return; }
+      node.setAttribute("leaving", ""); // stops taking clicks right away
+      node.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-10px) scale(0.96)" }],
+        { duration: 190, easing: "ease-in", fill: "forwards" }).onfinish = () => node.remove();
+      // A hidden or throttled window may never finish the animation: never leave an invisible notice behind.
+      setTimeout(() => node.remove(), 600);
+    },
+  };
+
+  const keyText = (id) => {
+    const el = document.getElementById(id);
+    try { return el ? ChromeUtils.importESModule("resource://gre/modules/ShortcutUtils.sys.mjs").ShortcutUtils.prettifyShortcut(el) : ""; } catch (e) { return ""; }
+  };
+
+  const ABrowserActions = {
+    // Copy the current page's address (all selected tabs, one per line). markdown = [title](address).
+    copyURL(markdown) {
+      const tabs = (gBrowser.selectedTabs?.length ? gBrowser.selectedTabs : [gBrowser.selectedTab]).filter(Boolean);
+      const lines = tabs.map((t) => {
+        let url = t.linkedBrowser?.currentURI?.displaySpec || "";
+        if ((!url || url === "about:blank") && !t.selected) {
+          try { url = JSON.parse(SessionStore.getTabState(t)).entries.at(-1).url || url; } catch (e) { /* keep */ }
+        }
+        const title = (t.label || url).replace(/[\[\]]/g, "\\$&");
+        return markdown ? `[${title}](${url})` : url;
+      });
+      Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(lines.join("\n"));
+      const n = lines.length;
+      ABrowserToast.show(markdown
+        ? (n === 1 ? "Copied current URL as Markdown!" : `Copied ${n} URLs as Markdown!`)
+        : (n === 1 ? "Copied current URL!" : `Copied ${n} URLs!`));
+      return lines;
+    },
+
+    // Close every tab of this space that is not pinned. Undo puts them all back.
+    closeUnpinned() {
+      const S = window.ABrowserSidebar;
+      const tabs = S.liveTabs(S.currentSpaceId()).filter((t) => !t.pinned);
+      if (!tabs.length) { ABrowserToast.show("No unpinned tabs to close."); return 0; }
+      const n = tabs.length;
+      for (const t of tabs) S.closeTabSafely(t);
+      S.renderTabs();
+      ABrowserToast.show(n === 1 ? "Tab closed!" : `${n} tabs closed!`, {
+        timeout: 6500,
+        action: { label: "Undo", run: () => { for (let i = 0; i < n; i++) { try { SessionStore.undoCloseTab(window, 0); } catch (e) { break; } } } },
+      });
+      return n;
+    },
+
+    togglePin() {
+      const t = gBrowser.selectedTab;
+      if (!t || t.aBrowserPlaceholder) return;
+      if (t.pinned) gBrowser.unpinTab(t); else gBrowser.pinTab(t);
+      window.ABrowserSidebar?.renderTabs();
+    },
+
+    toggleHistory() { window.ABrowserSidebar?.toggleView("history"); },
+  };
+  window.ABrowserToast = ABrowserToast;
+  window.ABrowserActions = ABrowserActions;
+
+  // (2026-12-01, Sammy: "Ctrl+T should open a new tab"): the 2026-11-25 rule that a second Ctrl+T closed the fresh new tab is gone.
+  // Ctrl+T now always opens a new tab.
+
+  const set = document.getElementById("mainCommandSet") || document.documentElement;
+  const mk = (id, fn) => {
+    if (document.getElementById(id)) return;
+    const c = document.createXULElement("command");
+    c.id = id;
+    c.addEventListener("command", fn);
+    set.append(c);
+  };
+  mk("ABrowser:CopyURL", () => ABrowserActions.copyURL(false));
+  mk("ABrowser:CopyURLMarkdown", () => ABrowserActions.copyURL(true));
+  mk("ABrowser:CloseUnpinned", () => ABrowserActions.closeUnpinned());
+  mk("ABrowser:TogglePin", () => ABrowserActions.togglePin());
+  mk("ABrowser:ToggleHistory", () => ABrowserActions.toggleHistory());
+})();

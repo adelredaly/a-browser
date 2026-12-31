@@ -1,0 +1,31 @@
+--- a/browser/components/migration/ChromeProfileMigrator.sys.mjs
++++ b/browser/components/migration/ChromeProfileMigrator.sys.mjs
+@@ -1391,6 +1391,28 @@
+ /**
+  * Vivaldi migrator
+  */
++/**
++ * A Browser: Helium (Chromium-based, by imput). Same data format as Chrome.
++ */
++export class HeliumProfileMigrator extends ChromeProfileMigrator {
++  static get key() {
++    return "helium";
++  }
++
++  static get displayNameL10nID() {
++    return "migration-wizard-migrator-display-name-helium";
++  }
++
++  static get brandImage() {
++    // Shipped with A Browser (a-browser-welcome), so it shows on every OS, not only where Helium's Linux package put its icon.
++    return "chrome://browser/content/a-browser-welcome/helium.png";
++  }
++
++  _chromeUserDataPathSuffix = "Helium";
++  _keychainServiceName = "Helium Safe Storage";
++  _keychainAccountName = "Helium";
++}
++
+ export class VivaldiProfileMigrator extends ChromeProfileMigrator {
+   static get key() {
+     return "vivaldi";

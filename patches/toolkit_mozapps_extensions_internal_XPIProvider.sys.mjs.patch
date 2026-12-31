@@ -1,0 +1,12 @@
+--- a/toolkit/mozapps/extensions/internal/XPIProvider.sys.mjs
++++ b/toolkit/mozapps/extensions/internal/XPIProvider.sys.mjs
+@@ -2791,6 +2791,9 @@
+         );
+       }
+ 
++      // A Browser: site theming (A Browser Pages, the WhatsApp skin) is native now (ABrowserPages.sys.mjs window actor), no add-ons.
++      // A Browser ships no extensions at all (Sammy 2026-12-22): WhatsApp Audio Stickers is gone; a-browser-window.js takes it out of old profiles.
++
+       resolveProviderReady(Promise.all(this.startupPromises));
+ 
+       if (AppConstants.MOZ_CRASHREPORTER) {

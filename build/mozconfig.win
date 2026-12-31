@@ -1,0 +1,53 @@
+# A Browser — Windows x86-64, cross-compiled from Linux.
+# Identity lines are marked (A Browser). Paths under /mnt/ssd belong to the fork
+# author's machine and must be adapted to the CI image.
+
+ac_add_options --enable-application=browser
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/../obj-win-162
+ac_add_options --target=x86_64-pc-windows-msvc
+ac_add_options --enable-release
+ac_add_options --disable-tests
+ac_add_options --disable-crashreporter
+
+# --- (A Browser) identity, Windows ---
+# Branding directory: names, icons, installer strings, brand.ftl, branding prefs.
+ac_add_options --with-branding=browser/branding/a-browser
+# Binary is abrowser.exe; the install folder, Start menu entry, Add/Remove
+# Programs entry and Default Apps name come from the branding files
+# ("A Browser"). MOZ_APP_BASENAME has no space on purpose: it is a path and
+# message-window component (profile: %APPDATA%\<Vendor>\<Basename>).
+ac_add_options --with-app-name=abrowser
+ac_add_options --with-app-basename=ABrowser
+export MOZ_APP_ID={b0d1844d-4ca6-4cc5-b211-fd30fe59780c}
+export MOZ_APP_VENDOR="A Browser"
+# MOZ_APP_REMOTINGNAME (window class / Wayland app id) is set in
+# browser/branding/a-browser/configure.sh.
+
+# --- (A Browser) updates: OFF in this build (2026-12-31) ---
+# See build/mozconfig: no updater, no MAR channel, no certificates.
+# To turn updates back on: delete the --disable-updater line and uncomment the
+# three lines below (and restore the updater cert patch + the .der files).
+# ac_add_options --enable-update-channel=release
+# export MAR_CHANNEL_ID=a-browser-release
+# export ACCEPTED_MAR_CHANNEL_IDS=a-browser-release
+ac_add_options --disable-updater
+
+ac_add_options --disable-debug-symbols
+ac_add_options --disable-bootstrap
+# wasm sysroot (build machine path)
+ac_add_options --with-wasi-sysroot=/mnt/ssd/firefox-build/wasi/wasi-sdk-34.0-x86_64-linux/share/wasi-sysroot
+# Windows SDK + MSVC CRT from Microsoft via xwin
+export WINSYSROOT=/mnt/ssd/firefox-build/win/winsysroot
+export MIDL=/usr/bin/widl
+# MASM: Microsoft's ml64.exe under Wine (llvm-ml rejected NSS/libffi MASM)
+export AS=/mnt/ssd/firefox-build/win/ml64-wine
+# Shaders: Mozilla's public fxc2.exe (+ d3dcompiler_47.dll) through Wine
+export FXC=/mnt/ssd/firefox-build/win/fxc2/fxc2/bin/fxc2.exe
+export WINE=/usr/bin/wine
+# Windows App SDK and the windows crate (crates.io)
+export MOZ_WINDOWS_APP_SDK_DIR=/mnt/ssd/firefox-build/win/winappsdk/winappsdk-x86_64-pc-windows-msvc
+export MOZ_WINDOWS_RS_DIR=/mnt/ssd/firefox-build/win/crates/windows-0.62.2
+# Installer: NSIS 3.07 (public)
+export MAKENSISU=/mnt/ssd/firefox-build/win/nsis/nsis/bin/makensis
+ac_add_options 7Z=/usr/bin/7z
+# UA name stays "Firefox" (browser/moz.configure): AMO and sites key off it.

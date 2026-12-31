@@ -1,0 +1,60 @@
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -566,7 +566,30 @@
+   });
+ }
+ 
+-document.addEventListener("DOMContentLoaded", init_all, { once: true });
++// A Browser (2026-12-20, Sammy: "I don't want users to see the Firefox settings and get confused"): A Browser has its own Settings.
++// Typed addresses, Firefox's own buttons and restored tabs all land on the matching A Browser pane. Only a link inside A Browser
++// Settings opens one of these pages (it sets aBrowserOpenPrefs), and then only that page: no Firefox menu or search around it.
++const aBrowserStay = (() => {
++  const top = window.browsingContext?.topChromeWindow;
++  if (!top?.ABrowserSidebar) {
++    return true;
++  }
++  const ok = top.aBrowserOpenPrefs === true;
++  top.aBrowserOpenPrefs = false;
++  if (ok) {
++    document.documentElement.setAttribute("a-browser-single", "true");
++    return true;
++  }
++  const PANES = [["sync", "sync"], ["searchResults", "looks"], ["search", "search"], ["privacy", "privacy"], ["password", "passwords"],
++    ["download", "downloads"], ["tabs", "tabsbrowsing"], ["access", "access"], ["lang", "languages"], ["permission", "perms"], ["ai", "ai"]];
++  const hash = document.location.hash.slice(1);
++  const pane = PANES.find(([k]) => hash.startsWith(k))?.[1];
++  document.location.replace("about:a-browser" + (pane ? "#" + pane : ""));
++  return false;
++})();
++if (aBrowserStay) {
++  document.addEventListener("DOMContentLoaded", init_all, { once: true });
++}
+ 
+ function init_all() {
+   Preferences.forceEnableInstantApply();
+@@ -1173,8 +1196,24 @@
+   element.setAttribute("searchkeywords", keywords.join(" "));
+ }
+ 
++// A Browser ships its own defaults as policies (distribution/policies.json: Brave Search, no studies, no Mozilla
++// messaging). Those are not an organization managing the browser, so the "managed" banner only shows when a
++// policy outside that set is active.
++const A_BROWSER_OWN_POLICIES = new Set([
++  "SearchEngines",
++  "DisableFirefoxStudies",
++  "DisableRemoteImprovements",
++  "UserMessaging",
++  "NoDefaultBookmarks",
++  "SitePolicies", // Firefox 160 turns this on by itself (empty); not a real organization policy
++]);
++
+ function maybeDisplayPoliciesNotice() {
+-  if (Services.policies.status == Services.policies.ACTIVE) {
++  let foreign = Object.keys(Services.policies.getActivePolicies() || {}).some(
++    name => !A_BROWSER_OWN_POLICIES.has(name)
++  );
++  if (Services.policies.status == Services.policies.ACTIVE && foreign) {
++
+     document
+       .getElementById("policies-container-content")
+       .removeAttribute("hidden");

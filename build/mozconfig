@@ -1,0 +1,45 @@
+# A Browser — Linux x86-64 build config.
+# Identity lines are marked (A Browser). Everything else is build mechanics
+# inherited from the fork; the CI paths at the bottom must be adapted to the
+# machine that builds.
+
+ac_add_options --enable-application=browser
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/../obj-162
+ac_add_options --enable-release
+ac_add_options --disable-tests
+ac_add_options --disable-crashreporter
+
+# --- (A Browser) identity, Linux ---
+ac_add_options --with-branding=browser/branding/a-browser
+ac_add_options --with-app-name=abrowser
+ac_add_options --with-app-basename=ABrowser
+# MOZ_APP_ID / MOZ_APP_VENDOR are project flags: browser/moz.configure
+# imply_options Firefox's values only when nothing sets them first.
+export MOZ_APP_ID={b0d1844d-4ca6-4cc5-b211-fd30fe59780c}
+export MOZ_APP_VENDOR="A Browser"
+
+# --- (A Browser) updates: OFF in this build (2026-12-31) ---
+# No updater, no MAR channel, no MAR certificates: nothing checks for updates
+# and nothing can be updated. The pieces for the next cycle are kept in the
+# branding bundle (patches/toolkit_mozapps_update_updater_moz.build.patch,
+# files/toolkit/mozapps/update/updater/*.der, tools/mar-keys.sh) and the signing
+# keys are stored as secrets.
+# To turn updates back on: delete the --disable-updater line and uncomment the
+# three lines below.
+# ac_add_options --enable-update-channel=release
+# export MAR_CHANNEL_ID=a-browser-release
+# export ACCEPTED_MAR_CHANNEL_IDS=a-browser-release
+ac_add_options --disable-updater
+
+ac_add_options --disable-debug-symbols
+# wasm sysroot (build machine path; the CI image provides it)
+ac_add_options --with-wasi-sysroot=/mnt/ssd/firefox-build/wasi/wasi-sdk-34.0-x86_64-linux/share/wasi-sysroot
+
+# PGO (profile-guided) + ThinLTO across C++ and Rust + x86-64-v3 (AVX2/FMA/BMI, CPUs from ~2015).
+ac_add_options MOZ_PGO=1
+ac_add_options --enable-lto=cross
+ac_add_options --enable-rust-simd
+
+# Cap ThinLTO link threads: the final libxul link (C++ + Rust cross-LTO) peaked
+# ~9.5 GB and systemd-oomd killed the build.
+export LDFLAGS="$LDFLAGS -Wl,--thinlto-jobs=4"

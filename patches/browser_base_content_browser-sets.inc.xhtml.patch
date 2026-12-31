@@ -1,0 +1,57 @@
+--- a/browser/base/content/browser-sets.inc.xhtml
++++ b/browser/base/content/browser-sets.inc.xhtml
+@@ -189,6 +189,42 @@
+     <key id="key_openAddons" data-l10n-id="addons-shortcut-2" command="Tools:Addons" modifiers="accel,shift"/>
+     <key id="openFileKb" data-l10n-id="file-open-shortcut" command="Browser:OpenFile"  modifiers="accel"/>
+     <key id="key_savePage" data-l10n-id="save-page-shortcut" command="Browser:SavePage" modifiers="accel"/>
++    <!-- A Browser: Ctrl+Alt+S shows or hides our sidebar (Zen uses the same key) (same key as Zen). -->
++    <key id="key_aBrowserToggleSidebar" key="s" modifiers="accel,alt" command="ABrowser:ToggleSidebar" reserved="true"/>
++    <!-- A Browser spaces, like Zen: Alt+1..0 go to space 1..10, Ctrl+Alt+Right / Left = next / previous space -->
++    <key id="key_aBrowserSpaceNext" keycode="VK_RIGHT" modifiers="accel,alt" command="ABrowser:SpaceNext" reserved="true"/>
++    <key id="key_aBrowserSpacePrev" keycode="VK_LEFT" modifiers="accel,alt" command="ABrowser:SpacePrev" reserved="true"/>
++    <key id="key_aBrowserSpace1" key="1" modifiers="alt" command="ABrowser:Space1" reserved="true"/>
++    <key id="key_aBrowserSpace2" key="2" modifiers="alt" command="ABrowser:Space2" reserved="true"/>
++    <key id="key_aBrowserSpace3" key="3" modifiers="alt" command="ABrowser:Space3" reserved="true"/>
++    <key id="key_aBrowserSpace4" key="4" modifiers="alt" command="ABrowser:Space4" reserved="true"/>
++    <key id="key_aBrowserSpace5" key="5" modifiers="alt" command="ABrowser:Space5" reserved="true"/>
++    <key id="key_aBrowserSpace6" key="6" modifiers="alt" command="ABrowser:Space6" reserved="true"/>
++    <key id="key_aBrowserSpace7" key="7" modifiers="alt" command="ABrowser:Space7" reserved="true"/>
++    <key id="key_aBrowserSpace8" key="8" modifiers="alt" command="ABrowser:Space8" reserved="true"/>
++    <key id="key_aBrowserSpace9" key="9" modifiers="alt" command="ABrowser:Space9" reserved="true"/>
++    <key id="key_aBrowserSpace10" key="0" modifiers="alt" command="ABrowser:Space10" reserved="true"/>
++    <key id="key_aBrowserNewSpace" key="n" modifiers="accel,alt" command="ABrowser:NewSpace" reserved="true"/>
++    <!-- 2026-12-16 (Sammy): manage the current space from the keyboard. Delete asks for a second press within 3 s. -->
++    <key id="key_aBrowserRenameSpace" key="r" modifiers="accel,alt" command="ABrowser:RenameSpace" reserved="true"/>
++    <key id="key_aBrowserSpaceIcon" key="i" modifiers="accel,alt" command="ABrowser:SpaceIcon" reserved="true"/>
++    <key id="key_aBrowserSpaceColor" key="c" modifiers="accel,alt" command="ABrowser:SpaceColor" reserved="true"/>
++    <key id="key_aBrowserDeleteSpace" key="d" modifiers="accel,alt,shift" command="ABrowser:DeleteSpace" reserved="true"/>
++    <!-- A Browser command bar (Arc's command bar), 2026-12-15. Ctrl+K: Firefox's own Ctrl+K (separate search box) has no default in A Browser. -->
++    <key id="key_aBrowserCommandBar" key="K" modifiers="accel" command="ABrowser:CommandBar" reserved="true"/>
++    <!-- A Browser, from Zen: copy the page link (Ctrl+Shift+C), as Markdown (Ctrl+Alt+Shift+C), close all unpinned tabs, pin a tab, history -->
++    <key id="key_aBrowserCopyURL" key="C" modifiers="accel,shift" command="ABrowser:CopyURL" reserved="true"/>
++    <key id="key_aBrowserCopyURLMarkdown" key="C" modifiers="accel,alt,shift" command="ABrowser:CopyURLMarkdown" reserved="true"/>
++    <key id="key_aBrowserCloseUnpinned" key="K" modifiers="accel,shift" command="ABrowser:CloseUnpinned" reserved="true"/>
++    <key id="key_aBrowserTogglePin" key="D" modifiers="accel,shift" command="ABrowser:TogglePin" reserved="true"/>
++    <key id="key_aBrowserHistory" key="L" modifiers="alt,shift" command="ABrowser:ToggleHistory" reserved="true"/>
++    <!-- A Browser split view (ABrowserSplit in a-browser-sidebar.js), 2026-11-27. Ctrl+Alt+V / Ctrl+Alt+U (split / close) are Firefox's. -->
++    <!-- Little A Browser (a-browser-little.js): off in normal windows, and a page that uses the key itself gets it first. -->
++    <key id="key_aBrowserLittleKeep" keycode="VK_RETURN" modifiers="accel" command="ABrowser:LittleKeep"/>
++    <key id="key_aBrowserLittleLater" keycode="VK_RETURN" modifiers="accel,shift" command="ABrowser:LittleLater"/>
++    <key id="key_aBrowserSplitLayout" key="G" modifiers="accel,alt" command="ABrowser:SplitLayout" reserved="true"/>
++    <key id="key_aBrowserSplitRotate" key="R" modifiers="accel,alt" command="ABrowser:SplitRotate" reserved="true"/>
++    <key id="key_aBrowserSplitFocusNext" key="." modifiers="accel,alt" command="ABrowser:SplitFocusNext" reserved="true"/>
+     <key id="printKb" data-l10n-id="print-shortcut" command="cmd_print"  modifiers="accel"/>
+     <key id="key_close" data-l10n-id="close-shortcut" command="cmd_close" modifiers="accel" reserved="true"/>
+     <key id="key_closeWindow" data-l10n-id="close-shortcut" command="cmd_closeWindow" modifiers="accel,shift" reserved="true"/>
+@@ -382,11 +418,7 @@
+     <key id="key_duplicateTab" command="Browser:DuplicateTab"/>
+     <key id="key_copyTabURL" command="Browser:CopyTabURL"/>
+ 
+-#ifdef XP_GNOME
+-#define NUM_SELECT_TAB_MODIFIER alt
+-#else
+ #define NUM_SELECT_TAB_MODIFIER accel
+-#endif
+ 
+ #expand    <key id="key_selectTab1" key="1" modifiers="__NUM_SELECT_TAB_MODIFIER__"/>
+ #expand    <key id="key_selectTab2" key="2" modifiers="__NUM_SELECT_TAB_MODIFIER__"/>
