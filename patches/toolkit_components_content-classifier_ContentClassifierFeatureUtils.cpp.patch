@@ -19,7 +19,7 @@
 +  if (ShouldClassifyForETP(aRequest, aMode)) {
 +    return true;
 +  }
-+  return StaticPrefs::privacy_trackingprotection_content_a-browser_first_party() &&
++  return StaticPrefs::privacy_trackingprotection_content_a_browser_first_party() &&
 +         !aRequest.AddonMayLoad() &&
 +         !aRequest.RequestType().EqualsLiteral("document");
 +}

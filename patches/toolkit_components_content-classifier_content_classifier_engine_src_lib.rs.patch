@@ -7,8 +7,8 @@
 -    let engine = Engine::from_rules(rules_vec, etp_engine::lists::ParseOptions::default());
 +    // A Browser: its own lists (uBlock's defaults, marked by the "! a-browser-resources-file:" line) are trusted like uBlock
 +    // trusts its own lists, so their trusted scriptlets (YouTube fixes) apply. Mozilla's tracker lists stay default.
-+    let a-browser = rules_vec.iter().any(|r| r.starts_with("! a-browser-resources-file: "));
-+    let opts = if a-browser {
++    let a_browser = rules_vec.iter().any(|r| r.starts_with("! a-browser-resources-file: "));
++    let opts = if a_browser {
 +        etp_engine::lists::ParseOptions {
 +            permissions: etp_engine::resources::PermissionMask::from_bits(1),
 +            ..Default::default()
@@ -28,7 +28,7 @@
 +// ---- A Browser (2026-11-24): cosmetic filtering for the built-in ad blocker ----
 +// Lists are newline-joined (CSS selectors never contain a newline), so no JSON dependency is needed.
 +
-+fn a-browser_join(set: &std::collections::HashSet<String>) -> String {
++fn abrowser_join(set: &std::collections::HashSet<String>) -> String {
 +    set.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("\n")
 +}
 +
@@ -54,8 +54,8 @@
 +    let engine = &(*engine).engine;
 +    let url_str = String::from_utf8_lossy(url.as_ref()).to_string();
 +    let r = engine.url_cosmetic_resources(&url_str);
-+    (*out_hide).assign(&a-browser_join(&r.hide_selectors));
-+    (*out_exceptions).assign(&a-browser_join(&r.exceptions));
++    (*out_hide).assign(&abrowser_join(&r.hide_selectors));
++    (*out_exceptions).assign(&abrowser_join(&r.exceptions));
 +    (*out_script).assign(&r.injected_script);
 +    *out_generichide = r.generichide;
 +    NS_OK
