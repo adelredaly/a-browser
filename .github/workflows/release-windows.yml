@@ -1,6 +1,15 @@
 # Takes the installer from a finished build-windows run and publishes it as a GitHub Release asset,
 # so the download link works for anyone without a GitHub login.
 # This workflow is the only one with write access; the build itself stays read-only.
+#
+# PUBLISHING IS GATED IN CODE: the release job runs in the "release" environment, which has a
+# required reviewer. A dispatch stops at the top of the job and publishes nothing until a human
+# approves it in the Actions UI. Set it up once, before the first dispatch:
+#   Settings -> Environments -> New environment -> name it "release"
+#   -> Required reviewers -> add the account
+#   -> Save protection rules
+# Until that environment exists, `environment: release` does nothing and the gate is not real.
+# (Required reviewers need a public repo, or a paid plan on a private one.)
 name: release-windows
 on:
   workflow_dispatch:
@@ -9,7 +18,7 @@ on:
         description: 'run id of build-windows'
         required: true
       tag:
-        description: 'release tag, e.g. v0.1.0'
+        description: 'release tag, our product version, e.g. v0.1.0 (never the Firefox base version)'
         required: true
       title:
         description: 'release title (defaults to the tag)'
@@ -24,7 +33,26 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment: release
     steps:
+      - name: Checkout (for brand.env)
+        uses: actions/checkout@v4
+      - name: Check the tag is our product version, not a Firefox number
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          product="$(sed -n 's/^PRODUCT_VERSION=//p' brand.env | head -1)"
+          base="$(sed -n 's/^MOZILLA_BASE=//p' brand.env | head -1)"
+          base="${base:-162.0.1}"
+          echo "tag=$TAG product=$product base=$base"
+          if [ "${TAG#v}" = "$base" ]; then
+            echo "::error::tag $TAG is the Firefox base version. The tag must be our product version, e.g. v${product:-0.1.0}."
+            exit 1
+          fi
+          if [ -n "$product" ] && [ "${TAG#v}" != "$product" ]; then
+            echo "::warning::tag $TAG does not match PRODUCT_VERSION=$product in brand.env; the update feed uses PRODUCT_VERSION."
+          fi
       - name: Get the built files
         uses: actions/download-artifact@v4
         with:
@@ -50,4 +78,4 @@ jobs:
           mapfile -t files < <(find out -type f \( -name '*.exe' -o -name '*.zip' \) -size +5M)
           printf 'uploading:\n'; printf '  %s\n' "${files[@]}"
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$title" --notes "$notes" "${files[@]}"
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets --jq '.url, (.assets[] | .name + "  " + (.size|tostring) + "  " + .url)'
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets --jq '.url, (.assets[] | .name + " " + (.size|tostring) + " " + .url)'
