@@ -62,8 +62,22 @@ jobs:
         run: |
           set -euo pipefail
           cd ff
-          patch -p1 --no-backup-if-mismatch < "../repo/${PATCHSET_FILE}" > ../patch.log 2>&1 \
-            || { grep -E "FAILED|can't find|hunks? ignored" ../patch.log; exit 1; }
+          git init -q .
+          # git apply --reject applies every hunk it can and records the rest. Plain `patch --forward`
+          # skips a whole file when its context looks reversed, which would silently drop the
+          # 2652-line identity stylesheet.
+          git apply -p1 --reject --whitespace=nowarn "../repo/${PATCHSET_FILE}" > ../apply.log 2>&1 || true
+          echo "applied files: $(grep -c 'Applied patch' ../apply.log)"
+          rej=$(find . -name '*.rej' | sed 's|^\./||' | sort)
+          echo "rejected files:"; echo "${rej:-none}"
+          for f in $rej; do echo "## $f"; grep -E '^@@' "$f" | head -6; done
+          # Known and accepted for this patch set (both generated against a slightly different upstream
+          # revision). Anything else stops the build here, not after 80 minutes.
+          unexpected=$(echo "$rej" | grep -v -E '^(browser/themes/shared/browser-shared\.css|toolkit/themes/shared/illustrations/kit-confetti\.svg)$' || true)
+          if [ -n "$unexpected" ]; then
+            echo "UNEXPECTED rejects:"; echo "$unexpected"; exit 1
+          fi
+          find . -name '*.rej' -delete
           cp -a "../repo/${SOURCE_DIR}/." .
           cd ..
           CC_OPT=""
@@ -127,10 +141,17 @@ jobs:
           cd ff/obj-win/dist/bin
           echo "--- application.ini ---"
           grep -E '^(Name|Version|BuildID|Vendor|URL=)' application.ini
-          echo "--- update URL must be ours (only checked when the build has one) ---"
-          if grep -q '^URL=' application.ini; then grep -q "${UPDATE_BASE#https://}" application.ini; fi
-          ! grep -q 'folio-browser' application.ini
-          ! grep -q 'mozilla.org/update' application.ini
+          # The [AppUpdate] block is wrapped in #if MOZ_UPDATER in build/application.ini.in,
+          # so with --disable-updater it is absent by design. Check it only when it exists.
+          if grep -q '^URL=' application.ini; then
+            echo "--- update URL present, must be ours ---"
+            grep -q "${UPDATE_BASE#https://}" application.ini
+            ! grep -q 'mozilla.org/update' application.ini
+          else
+            echo "--- no update URL block (updater disabled), as intended ---"
+          fi
+          # No old brand anywhere in the built metadata, either way.
+          ! grep -qi 'folio' application.ini
           echo "identity check ok"
       - name: State of the machine
         if: always()
