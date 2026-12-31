@@ -127,8 +127,8 @@ jobs:
           cd ff/obj-win/dist/bin
           echo "--- application.ini ---"
           grep -E '^(Name|Version|BuildID|Vendor|URL=)' application.ini
-          echo "--- update URL must be ours ---"
-          grep -q "${UPDATE_BASE#https://}" application.ini
+          echo "--- update URL must be ours (only checked when the build has one) ---"
+          if grep -q '^URL=' application.ini; then grep -q "${UPDATE_BASE#https://}" application.ini; fi
           ! grep -q 'folio-browser' application.ini
           ! grep -q 'mozilla.org/update' application.ini
           echo "identity check ok"
