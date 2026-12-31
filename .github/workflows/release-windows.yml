@@ -1,0 +1,53 @@
+# Takes the installer from a finished build-windows run and publishes it as a GitHub Release asset,
+# so the download link works for anyone without a GitHub login.
+# This workflow is the only one with write access; the build itself stays read-only.
+name: release-windows
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'run id of build-windows'
+        required: true
+      tag:
+        description: 'release tag, e.g. v0.1.0'
+        required: true
+      title:
+        description: 'release title (defaults to the tag)'
+        required: false
+      notes:
+        description: 'release notes (markdown)'
+        required: false
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get the built files
+        uses: actions/download-artifact@v4
+        with:
+          name: a-browser-windows
+          path: out
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: What we are publishing
+        run: |
+          set -euo pipefail
+          ls -lR out
+          find out -type f -size +5M -print0 | xargs -0 sha256sum
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          title="${TITLE:-$TAG}"
+          notes="${NOTES:-A Browser Windows build.}"
+          mapfile -t files < <(find out -type f \( -name '*.exe' -o -name '*.zip' \) -size +5M)
+          printf 'uploading:\n'; printf '  %s\n' "${files[@]}"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$title" --notes "$notes" "${files[@]}"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets --jq '.url, (.assets[] | .name + "  " + (.size|tostring) + "  " + .url)'

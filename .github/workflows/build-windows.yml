@@ -8,6 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       ref: { description: 'git ref to build', default: 'main' }
+      sccache:
+        description: 'compiler cache (off for the first build: mirror the proven cold build exactly)'
+        type: choice
+        options: ['off', 'on']
+        default: 'off'
 permissions:
   contents: read
 concurrency:
@@ -68,9 +73,10 @@ jobs:
           # 2652-line identity stylesheet.
           git apply -p1 --reject --whitespace=nowarn "../repo/${PATCHSET_FILE}" > ../apply.log 2>&1 || true
           echo "applied files: $(grep -c 'Applied patch' ../apply.log)"
-          rej=$(find . -name '*.rej' | sed 's|^\./||' | sort)
+          rejfiles=$(find . -name '*.rej' | sed 's|^\./||' | sort)
+          rej=$(echo "$rejfiles" | sed 's|\.rej$||')
           echo "rejected files:"; echo "${rej:-none}"
-          for f in $rej; do echo "## $f"; grep -E '^@@' "$f" | head -6; done
+          for f in $rejfiles; do echo "## $f"; grep -E '^@@' "$f" | head -6; done
           # Known and accepted for this patch set (both generated against a slightly different upstream
           # revision). Anything else stops the build here, not after 80 minutes.
           unexpected=$(echo "$rej" | grep -v -E '^(browser/themes/shared/browser-shared\.css|toolkit/themes/shared/illustrations/kit-confetti\.svg)$' || true)
@@ -81,7 +87,9 @@ jobs:
           cp -a "../repo/${SOURCE_DIR}/." .
           cd ..
           CC_OPT=""
-          if command -v sccache >/dev/null; then CC_OPT="ac_add_options --with-ccache=sccache"; fi
+          if [ "${{ inputs.sccache }}" = "on" ] && command -v sccache >/dev/null; then
+            CC_OPT="ac_add_options --with-ccache=sccache"
+          fi
           cat > ff/mozconfig <<M
           ac_add_options --enable-application=browser
           ac_add_options --target=x86_64-pc-windows-msvc

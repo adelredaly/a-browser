@@ -23,7 +23,16 @@ def brand():
 B = brand()
 BASE = B.get("APP_BASENAME", "ABrowser")
 DISP = B.get("APP_DISPLAYNAME", "A Browser")
-EXE = rf"C:\Program Files\{BASE}\{BASE}.exe"
+
+def find_exe():
+    """Install folder comes from branding.nsi BrandFullName, exe name from APP_BASENAME, so they differ.
+    Search instead of guessing the path."""
+    for root in (r"C:\Program Files", r"C:\Program Files (x86)"):
+        for p in pathlib.Path(root).rglob(f"{BASE}.exe"):
+            return str(p)
+    return None
+
+EXE = find_exe()
 
 # 1) installer
 cands = [f for f in glob.glob("built/**/*", recursive=True) if f.lower().endswith(".exe") and "install" in f.lower()]
@@ -36,8 +45,8 @@ inst = os.path.abspath(cands[0])
 
 t = time.time(); r = subprocess.run([inst, "/S"]); time.sleep(6)
 rec("installer", f"exit {r.returncode}, {time.time()-t:.0f}s")
-rec("installed", os.path.exists(EXE))
-if not os.path.exists(EXE):
+rec("installed", bool(EXE))
+if not EXE:
     OUT.joinpath("report.txt").write_text("\n".join(lines)); sys.exit(2)
 
 # 2) what the built files say about identity
