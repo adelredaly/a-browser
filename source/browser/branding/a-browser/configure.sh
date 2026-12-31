@@ -3,9 +3,9 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 # Branding for A Browser. Read by the build as part of the project's confvars.
-# MOZ_APP_ID / MOZ_APP_VENDOR are set in build/mozconfig (they are project flags
-# read from the environment, and browser/moz.configure imply_options them to
-# Firefox's values if nothing sets them first).
+# MOZ_APP_VENDOR is NOT set here and NOT in mozconfig: mozbuild declares it as a
+# project_flag with possible_origins=('implied','environment'), so it is exported
+# from the environment by .github/workflows/build-windows.yml instead.
 MOZ_APP_DISPLAYNAME="A Browser"
 MOZ_APP_REMOTINGNAME=abrowser
 MOZ_MACBUNDLE_ID=com.adelredaly.abrowser
