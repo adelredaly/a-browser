@@ -1,0 +1,47 @@
+# Proves the in-app updater end to end on a clean Windows runner.
+# stage-a: installs the built artifact, points the updater at a local feed that offers the same
+#          installer with a newer build id, accepts the prompt, and checks the installer ran and the
+#          browser came back. Nothing is published.
+# stage-b: installs the published 0.1.0, leaves the updater on the real Pages feed, and checks the
+#          BuildID actually changed. Run this after 0.1.1 is published.
+name: smoke-update
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'run id of build-windows (stage-a)'
+        required: false
+      mode:
+        description: 'stage-a or stage-b'
+        default: 'stage-a'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.mode != 'stage-b' }}
+        with:
+          name: a-browser-windows
+          path: built
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow pywin32
+      - name: Install, prompt, update, relaunch
+        env:
+          UPDATE_TEST_MODE: ${{ inputs.mode }}
+          UPDATE_FROM_URL: https://github.com/adelredaly/a-browser/releases/download/v0.1.0/A-Browser_0.1.0_x64-setup.exe
+          UPDATE_FROM_SHA256: a92973904fe8fcb7d9c86ffdd6ef1137f75d6d4a824d670549b67de812dd7234
+        run: python smoke/check-update.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-report
+          path: out
