@@ -25,11 +25,27 @@ BASE = B.get("APP_BASENAME", "ABrowser")
 DISP = B.get("APP_DISPLAYNAME", "A Browser")
 
 def find_exe():
-    """Install folder comes from branding.nsi BrandFullName, exe name from APP_BASENAME, so they differ.
-    Search instead of guessing the path."""
-    for root in (r"C:\Program Files", r"C:\Program Files (x86)"):
-        for p in pathlib.Path(root).rglob(f"{BASE}.exe"):
-            return str(p)
+    """Install folder comes from branding.nsi BrandFullName, exe name from the app name, so they need
+    not match. Look only at top-level folders named like the product (a deep walk of Program Files
+    takes minutes), and report what is actually there."""
+    roots = [pathlib.Path(r"C:\Program Files"), pathlib.Path(r"C:\Program Files (x86)")]
+    found_dirs, cands = [], []
+    for root in roots:
+        if not root.exists():
+            continue
+        for d in root.iterdir():
+            if not d.is_dir() or "browser" not in d.name.lower():
+                continue
+            found_dirs.append(str(d))
+            for e in d.glob("*.exe"):
+                cands.append(str(e))
+    rec("product_dirs", found_dirs[:10])
+    rec("exe_candidates", cands[:10])
+    if cands:
+        return cands[0]
+    for root in roots:
+        if root.exists():
+            rec("program_files_top", [d.name for d in root.iterdir()][:40])
     return None
 
 EXE = find_exe()
