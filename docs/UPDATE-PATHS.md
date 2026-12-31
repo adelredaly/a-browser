@@ -17,7 +17,7 @@ leak Folio's identity or let a Folio MAR in. "New" = ours.
 | 10 | `patches/browser_app_profile_firefox.js.patch` | `startup.homepage_welcome_url = chrome://browser/content/folio-welcome/index.html`, `browser.startup.homepage = about:folio-newtab` | our chrome URLs | First-run page and new tab, and they must match whatever the identity agent names the pages. |
 | 11 | `patches/browser_moz.configure.patch` | UA/product name `Firefox` (imply_option) | decision, not a blocker | Changing the UA breaks sites and update comparisons; recommend keeping Firefox's UA string. Flag to Adel, do not change silently. |
 | 12 | `patches/browser_app_profile_firefox.js.patch` | `app.update.interval` 3600 (an hourly check), `app.update.auto` on | `app.update.auto=false`, `app.update.background.enabled=false`, `app.update.service.enabled=false`, `app.update.checkInstallTime=false`; leave `app.update.interval` alone only if the URL above is ours | An hourly check that still points at Folio fails every hour and shows an update error. With our URL it is harmless, but switching the automatic paths off is what makes "no update" true rather than "a check that always says nothing". |
-| 13 | published feed location | `folio-browser.github.io/update/...` | `adelredaly.github.io/a-browser/update/update.xml` (Pages, `/docs` folder of our repo) | Where the browser looks, and where we publish. |
+| 13 | published feed location | `folio-browser.github.io/update/...` | `adelredaly.github.io/a-browser/updates/release/WINNT_x86_64-msvc/update.xml` (Pages, `/docs` folder of our repo) | Where the browser looks, and where we publish. |
 
 ## What the browser does after tonight's build
 
