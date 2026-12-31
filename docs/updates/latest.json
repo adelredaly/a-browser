@@ -1,13 +1,13 @@
 {
-  "version": "0.0.0",
-  "notes": "placeholder until the first published build",
-  "pub_date": "2026-12-31T00:00:00Z",
+  "version": "0.1.0",
+  "notes": "First build of A Browser. Based on Firefox 162.0.1, with our branding, our logo and the built-in updater.",
+  "pub_date": "2026-12-31T09:10:25Z",
   "platforms": {
     "windows-x86_64": {
-      "url": "",
-      "sha256": "",
-      "size": 0,
-      "build_id": "",
+      "url": "https://github.com/adelredaly/a-browser/releases/download/v0.1.0/A-Browser_0.1.0_x64-setup.exe",
+      "sha256": "a92973904fe8fcb7d9c86ffdd6ef1137f75d6d4a824d670549b67de812dd7234",
+      "size": 112511721,
+      "build_id": "20261231073200",
       "installer_args": "/S"
     }
   }
