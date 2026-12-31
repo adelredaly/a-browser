@@ -67,7 +67,10 @@ jobs:
         run: |
           set -euo pipefail
           cd ff
-          git init -q .
+          # Do NOT git init here: an empty repo makes mozbuild think this is a git checkout, and
+          # `mach configure --enable-bootstrap` then fails inside taskgraph with
+          # "taskcluster/scripts/misc/fetch-onnxruntime-deps.sh did not match anything".
+          # git apply works fine in a plain directory.
           # git apply --reject applies every hunk it can and records the rest. Plain `patch --forward`
           # skips a whole file when its context looks reversed, which would silently drop the
           # 2652-line identity stylesheet.
